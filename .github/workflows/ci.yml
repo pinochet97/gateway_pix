@@ -1,0 +1,57 @@
+name: CI - Pix Platform
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend-tests:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_DB: pixplatform_test
+          POSTGRES_USER: pixadmin
+          POSTGRES_PASSWORD: pixadmin123
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+          cache-dependency-path: apps/backend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: apps/backend
+        run: npm ci
+
+      - name: Build
+        working-directory: apps/backend
+        run: npm run build
+
+      - name: Run tests
+        working-directory: apps/backend
+        env:
+          NODE_ENV: test
+          DB_HOST: localhost
+          DB_PORT: 5432
+          DB_NAME: pixplatform_test
+          DB_USER: pixadmin
+          DB_PASSWORD: pixadmin123
+          JWT_SECRET: test-jwt-secret
+        run: npm test
