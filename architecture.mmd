@@ -1,0 +1,24 @@
+graph TD
+    A[Frontend: React/Vite] --> B{Backend: API Gateway}
+    B --> C{Auth Middleware}
+    C --> D[API Endpoints]
+    D --> E{Core Services}
+    E --> F[Database: PostgreSQL]
+    E --> G[Cache: Redis]
+    E --> H{Pix Provider Adapter}
+    H --> I[Mock PSP]
+    H --> J[Real PSP]
+
+    K[Docker Compose] --> F
+    K --> G
+
+    L[GitHub Actions] --> M{CI/CD}
+
+    style A fill:#61DAFB,stroke:#000,stroke-width:2px
+    style B fill:#777,stroke:#333,stroke-width:2px
+    style F fill:#336791,stroke:#000,stroke-width:2px
+    style G fill:#D82C20,stroke:#000,stroke-width:2px
+    style I fill:#999,stroke:#333,stroke-width:2px
+    style J fill:#00B2A9,stroke:#000,stroke-width:2px
+    style K fill:#2496ED,stroke:#000,stroke-width:2px
+    style L fill:#2088FF,stroke:#000,stroke-width:2px

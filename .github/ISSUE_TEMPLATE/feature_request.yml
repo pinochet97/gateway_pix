@@ -1,0 +1,51 @@
+name: "\U0001F680 Feature Request"
+description: Sugira uma nova funcionalidade ou melhoria.
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Obrigado pela sugestão! Descreva a funcionalidade que você gostaria de ver implementada.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problema
+      description: Qual problema esta funcionalidade resolve?
+      placeholder: "Descreva o problema que você está enfrentando..."
+    validations:
+      required: true
+  - type: textarea
+    id: solution
+    attributes:
+      label: Solução Proposta
+      description: Como você imagina que esta funcionalidade deveria funcionar?
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternativas Consideradas
+      description: Você considerou alguma alternativa? Descreva.
+  - type: dropdown
+    id: module
+    attributes:
+      label: Módulo Relacionado
+      options:
+        - M1 - Fundação
+        - M2 - Banco / Migrations
+        - M3 - Ledger
+        - M4 - Onboarding / KYC
+        - M5 - Limites / Hold
+        - M6 - Pix Cobrança
+        - M7 - Crédito por Pagamento
+        - M8 - Pix Payout
+        - M9 - Débito e Falhas
+        - M10 - Conciliação
+        - M11 - Antifraude
+        - M12 - Suporte / Devoluções
+        - M13 - Hardening
+        - Frontend Admin
+        - Outro
+    validations:
+      required: true
