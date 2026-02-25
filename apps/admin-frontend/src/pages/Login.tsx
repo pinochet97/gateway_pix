@@ -2,14 +2,7 @@ import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { Eye, EyeOff, LogIn, Zap, Shield, TrendingUp, Clock } from 'lucide-react';
-
-const features = [
-  { icon: Zap, text: 'Processamento Pix em tempo real' },
-  { icon: Shield, text: 'Segurança de nível enterprise' },
-  { icon: TrendingUp, text: 'Dashboard com analytics avançados' },
-  { icon: Clock, text: 'Conciliação automática 24/7' },
-];
+import { Eye, EyeOff, ArrowRight, AlertCircle, Mail, Lock } from 'lucide-react';
 
 export function Login() {
   const { login, isAuthenticated, isLoading, error } = useAuth();
@@ -30,7 +23,7 @@ export function Login() {
     try {
       await login(email, password);
     } catch (err: unknown) {
-      setLocalError((err as Error).message || 'Erro ao fazer login');
+      setLocalError((err as Error).message || 'Credenciais inválidas');
     } finally {
       setSubmitting(false);
     }
@@ -39,115 +32,99 @@ export function Login() {
   return (
     <div className="min-h-screen flex">
       {/* Left Panel - Branding */}
-      <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-indigo-600 via-purple-600 to-indigo-800 relative overflow-hidden">
-        {/* Background Pattern */}
-        <div className="absolute inset-0 opacity-10">
-          <div className="absolute top-20 left-20 w-72 h-72 bg-white rounded-full blur-3xl"></div>
-          <div className="absolute bottom-20 right-20 w-96 h-96 bg-purple-300 rounded-full blur-3xl"></div>
-          <div className="absolute top-1/2 left-1/2 w-64 h-64 bg-indigo-300 rounded-full blur-3xl -translate-x-1/2 -translate-y-1/2"></div>
+      <div className="hidden lg:flex lg:w-[480px] bg-gradient-to-br from-indigo-600 via-indigo-700 to-slate-900 relative overflow-hidden">
+        <div className="absolute inset-0">
+          <div className="absolute top-0 right-0 w-96 h-96 bg-indigo-500/20 rounded-full blur-3xl" />
+          <div className="absolute bottom-0 left-0 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl" />
         </div>
-
-        <div className="relative z-10 flex flex-col justify-between p-12 w-full">
-          {/* Logo */}
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-white/20 backdrop-blur-sm rounded-xl flex items-center justify-center">
-              <Zap className="w-7 h-7 text-white" />
-            </div>
-            <div>
-              <h1 className="text-2xl font-bold text-white">Pix Platform</h1>
-              <p className="text-indigo-200 text-sm">Infraestrutura de Pagamentos</p>
-            </div>
+        <div className="relative z-10 flex flex-col justify-between p-10 w-full">
+          <div className="flex items-center gap-2.5">
+            <img src="/logo-icon.png" alt="Vortex" className="w-9 h-9 brightness-0 invert" />
+            <span className="text-lg font-bold text-white tracking-tight">Vortex Pay</span>
           </div>
 
-          {/* Main Content */}
-          <div>
-            <h2 className="text-4xl font-bold text-white leading-tight mb-6">
-              A plataforma completa<br />
-              para gestão de<br />
-              <span className="text-transparent bg-clip-text bg-gradient-to-r from-yellow-200 to-yellow-400">pagamentos Pix</span>
+          <div className="max-w-sm">
+            <h2 className="text-[28px] font-bold text-white leading-tight mb-3">
+              Infraestrutura completa para pagamentos Pix
             </h2>
-            <p className="text-indigo-200 text-lg mb-10 max-w-md">
-              Gerencie cobranças, payouts, conciliação e antifraude em um único painel.
+            <p className="text-indigo-200/80 text-[15px] leading-relaxed">
+              Gerencie cobranças, payouts, conciliação e antifraude em uma única plataforma com controle total do fluxo financeiro.
             </p>
-
-            <div className="space-y-4">
-              {features.map((feature, i) => (
-                <div key={i} className="flex items-center gap-3 text-white/90">
-                  <div className="w-10 h-10 bg-white/10 backdrop-blur-sm rounded-lg flex items-center justify-center flex-shrink-0">
-                    <feature.icon className="w-5 h-5" />
-                  </div>
-                  <span className="text-sm font-medium">{feature.text}</span>
-                </div>
-              ))}
+            <div className="mt-8 flex gap-8">
+              <div>
+                <div className="text-xl font-bold text-white">99.9%</div>
+                <div className="text-[11px] text-indigo-300/70 mt-0.5">Uptime</div>
+              </div>
+              <div>
+                <div className="text-xl font-bold text-white">&lt;200ms</div>
+                <div className="text-[11px] text-indigo-300/70 mt-0.5">Latência</div>
+              </div>
+              <div>
+                <div className="text-xl font-bold text-white">13</div>
+                <div className="text-[11px] text-indigo-300/70 mt-0.5">Módulos</div>
+              </div>
             </div>
           </div>
 
-          {/* Footer */}
-          <p className="text-indigo-300 text-xs">
-            &copy; 2026 Pix Platform. Todos os direitos reservados.
-          </p>
+          <p className="text-[11px] text-indigo-400/60">2026 Vortex Pay. Todos os direitos reservados.</p>
         </div>
       </div>
 
       {/* Right Panel - Login Form */}
-      <div className="flex-1 flex items-center justify-center bg-gray-50 dark:bg-gray-900 px-6">
-        <div className="w-full max-w-md">
+      <div className="flex-1 flex items-center justify-center bg-slate-50 dark:bg-slate-950 px-6">
+        <div className="w-full max-w-[360px]">
           {/* Mobile Logo */}
-          <div className="lg:hidden text-center mb-8">
-            <div className="inline-flex items-center justify-center w-14 h-14 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl mb-4 shadow-lg shadow-indigo-500/30">
-              <Zap className="w-7 h-7 text-white" />
-            </div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Pix Platform</h1>
-            <p className="text-gray-500 dark:text-gray-400 mt-1 text-sm">Painel Administrativo</p>
+          <div className="lg:hidden flex items-center gap-2.5 mb-10">
+            <img src="/logo-icon.png" alt="Vortex" className="w-8 h-8" />
+            <span className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">Vortex <span className="text-indigo-600">Pay</span></span>
           </div>
 
-          <div className="mb-8">
-            <h2 className="text-2xl font-bold text-gray-900 dark:text-white">Bem-vindo de volta</h2>
-            <p className="text-gray-500 dark:text-gray-400 mt-2">Entre com suas credenciais para acessar o painel.</p>
+          <div className="mb-7">
+            <h1 className="text-[22px] font-bold text-slate-900 dark:text-white tracking-tight">Entrar no painel</h1>
+            <p className="text-[13px] text-slate-500 mt-1">Acesse o painel administrativo da plataforma.</p>
           </div>
 
           {(localError || error) && (
-            <div className="mb-6 p-4 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-xl">
-              <p className="text-sm text-red-600 dark:text-red-400 font-medium">{localError || error}</p>
+            <div className="mb-5 flex items-center gap-2.5 px-3.5 py-2.5 bg-red-50 dark:bg-red-500/10 border border-red-100 dark:border-red-500/20 rounded-lg">
+              <AlertCircle className="w-4 h-4 text-red-500 flex-shrink-0" />
+              <p className="text-[13px] text-red-700 dark:text-red-400">{localError || error}</p>
             </div>
           )}
 
-          <form onSubmit={handleSubmit} className="space-y-5">
+          <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label htmlFor="email" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                E-mail
-              </label>
-              <input
-                id="email"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                placeholder="admin@pixplatform.com"
-                required
-                autoComplete="email"
-                className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm text-gray-900 dark:text-white placeholder-gray-400"
-              />
+              <label className="block text-[12px] font-medium text-slate-600 dark:text-slate-400 mb-1.5">E-mail</label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+                <input
+                  type="email"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="admin@empresa.com"
+                  required
+                  autoComplete="email"
+                  className="w-full pl-10 pr-4 py-2.5 text-[13px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all placeholder:text-slate-300 dark:placeholder:text-slate-600 text-slate-900 dark:text-white"
+                />
+              </div>
             </div>
 
             <div>
-              <label htmlFor="password" className="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">
-                Senha
-              </label>
+              <label className="block text-[12px] font-medium text-slate-600 dark:text-slate-400 mb-1.5">Senha</label>
               <div className="relative">
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
                 <input
-                  id="password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="Digite sua senha"
                   required
                   autoComplete="current-password"
-                  className="w-full px-4 py-3 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none transition-all text-sm text-gray-900 dark:text-white placeholder-gray-400 pr-12"
+                  className="w-full pl-10 pr-10 py-2.5 text-[13px] bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all placeholder:text-slate-300 dark:placeholder:text-slate-600 text-slate-900 dark:text-white"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600 dark:hover:text-gray-300 transition-colors"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
@@ -157,24 +134,22 @@ export function Login() {
             <button
               type="submit"
               disabled={submitting || isLoading}
-              className="w-full flex items-center justify-center gap-2.5 px-4 py-3 bg-gradient-to-r from-indigo-600 to-indigo-500 text-white rounded-xl font-semibold text-sm hover:from-indigo-700 hover:to-indigo-600 focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-indigo-500/25 hover:shadow-xl hover:shadow-indigo-500/30"
+              className="w-full flex items-center justify-center gap-2 py-2.5 bg-indigo-600 hover:bg-indigo-700 disabled:bg-indigo-400 text-white text-[13px] font-semibold rounded-lg transition-all mt-1"
             >
               {submitting ? (
-                <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
               ) : (
                 <>
-                  <LogIn className="w-4 h-4" />
-                  Entrar no Painel
+                  Entrar
+                  <ArrowRight className="w-4 h-4" />
                 </>
               )}
             </button>
           </form>
 
-          <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-800">
-            <p className="text-center text-gray-400 dark:text-gray-500 text-xs">
-              Pix Platform v2.0.0 &mdash; Ambiente Seguro
-            </p>
-          </div>
+          <p className="text-[11px] text-slate-400 text-center mt-8">
+            Ambiente seguro protegido por criptografia de ponta a ponta.
+          </p>
         </div>
       </div>
     </div>

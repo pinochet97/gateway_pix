@@ -1,76 +1,12 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '../hooks/useAuth';
-import { clientsApi, chargesApi, payoutsApi, formatBRL, formatDate, getStatusColor } from '../services/api';
+import { clientsApi, chargesApi, payoutsApi, formatBRL, formatDate } from '../services/api';
 import {
-  ArrowDownToLine, ArrowUpFromLine, Users, Clock,
-  CheckCircle, XCircle, RefreshCw, TrendingUp, Activity, Wallet
+  ArrowDownToLine, ArrowUpFromLine, Users,
+  CheckCircle2, Clock, XCircle, AlertTriangle,
+  Wallet, ChevronRight, RefreshCw,
 } from 'lucide-react';
-import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer,
-  BarChart, Bar, PieChart, Pie, Cell
-} from 'recharts';
-
-interface StatCardProps {
-  title: string;
-  value: string;
-  subtitle: string;
-  icon: React.ElementType;
-  color: string;
-  trend?: string;
-  trendUp?: boolean;
-  loading?: boolean;
-}
-
-function StatCard({ title, value, subtitle, icon: Icon, color, trend, trendUp, loading }: StatCardProps) {
-  return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6 hover:shadow-lg transition-all duration-300 hover:-translate-y-0.5">
-      <div className="flex items-start justify-between">
-        <div className="flex-1">
-          <p className="text-sm font-medium text-gray-500 dark:text-gray-400">{title}</p>
-          {loading ? (
-            <div className="h-9 w-28 bg-gray-200 dark:bg-gray-700 animate-pulse rounded-lg mt-2" />
-          ) : (
-            <p className="text-3xl font-bold text-gray-900 dark:text-white mt-2 tracking-tight">{value}</p>
-          )}
-          <div className="flex items-center gap-2 mt-2">
-            {trend && (
-              <span className={`text-xs font-semibold px-2 py-0.5 rounded-full ${trendUp ? 'bg-green-50 text-green-600 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-50 text-red-600 dark:bg-red-900/30 dark:text-red-400'}`}>
-                {trendUp ? '↑' : '↓'} {trend}
-              </span>
-            )}
-            <p className="text-xs text-gray-400 dark:text-gray-500">{subtitle}</p>
-          </div>
-        </div>
-        <div className={`p-3.5 rounded-2xl ${color} shadow-lg`}>
-          <Icon className="w-6 h-6 text-white" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// Mock chart data (in production, this comes from the API)
-const volumeData = [
-  { name: 'Seg', cobranças: 4200, payouts: 2400 },
-  { name: 'Ter', cobranças: 3800, payouts: 1398 },
-  { name: 'Qua', cobranças: 5200, payouts: 3800 },
-  { name: 'Qui', cobranças: 4780, payouts: 3908 },
-  { name: 'Sex', cobranças: 5890, payouts: 4800 },
-  { name: 'Sáb', cobranças: 2390, payouts: 1800 },
-  { name: 'Dom', cobranças: 1490, payouts: 900 },
-];
-
-const statusData = [
-  { name: 'Pagas', value: 65, color: '#10B981' },
-  { name: 'Pendentes', value: 20, color: '#F59E0B' },
-  { name: 'Expiradas', value: 10, color: '#EF4444' },
-  { name: 'Canceladas', value: 5, color: '#6B7280' },
-];
-
-const hourlyData = Array.from({ length: 24 }, (_, i) => ({
-  hour: `${i.toString().padStart(2, '0')}h`,
-  volume: Math.floor(Math.random() * 5000) + 500,
-}));
+import { useNavigate } from 'react-router-dom';
 
 interface Charge {
   id: string;
@@ -91,13 +27,33 @@ interface Payout {
   createdAt?: string;
 }
 
+function StatusBadge({ status }: { status: string }) {
+  const config: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {
+    PAID: { bg: 'bg-emerald-50 dark:bg-emerald-500/10', text: 'text-emerald-700 dark:text-emerald-400', icon: <CheckCircle2 className="w-3 h-3" /> },
+    CREATED: { bg: 'bg-amber-50 dark:bg-amber-500/10', text: 'text-amber-700 dark:text-amber-400', icon: <Clock className="w-3 h-3" /> },
+    PENDING: { bg: 'bg-amber-50 dark:bg-amber-500/10', text: 'text-amber-700 dark:text-amber-400', icon: <Clock className="w-3 h-3" /> },
+    PROCESSING: { bg: 'bg-blue-50 dark:bg-blue-500/10', text: 'text-blue-700 dark:text-blue-400', icon: <Clock className="w-3 h-3" /> },
+    COMPLETED: { bg: 'bg-emerald-50 dark:bg-emerald-500/10', text: 'text-emerald-700 dark:text-emerald-400', icon: <CheckCircle2 className="w-3 h-3" /> },
+    SUCCESS: { bg: 'bg-emerald-50 dark:bg-emerald-500/10', text: 'text-emerald-700 dark:text-emerald-400', icon: <CheckCircle2 className="w-3 h-3" /> },
+    FAILED: { bg: 'bg-red-50 dark:bg-red-500/10', text: 'text-red-700 dark:text-red-400', icon: <XCircle className="w-3 h-3" /> },
+    EXPIRED: { bg: 'bg-slate-100 dark:bg-slate-500/10', text: 'text-slate-600 dark:text-slate-400', icon: <AlertTriangle className="w-3 h-3" /> },
+  };
+  const c = config[status] || config.CREATED;
+  return (
+    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium ${c.bg} ${c.text}`}>
+      {c.icon}
+      {status}
+    </span>
+  );
+}
+
 export function Dashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
     totalClients: 0,
     activeClients: 0,
-    pendingKYC: 0,
     totalCharges: 0,
     chargesAmount: 0,
     totalPayouts: 0,
@@ -116,20 +72,21 @@ export function Dashboard() {
       ]);
 
       const activeRes = await clientsApi.list({ perPage: 1, status: 'ACTIVE' }).catch(() => ({ data: { data: { total: 0 } } }));
-      const pendingRes = await clientsApi.list({ perPage: 1, kycStatus: 'PENDING' }).catch(() => ({ data: { data: { total: 0 } } }));
+
+      const charges = chargesRes.data.data.charges || [];
+      const payouts = payoutsRes.data.data.payouts || [];
 
       setStats({
         totalClients: clientsRes.data.data.total || 0,
         activeClients: activeRes.data.data.total || 0,
-        pendingKYC: pendingRes.data.data.total || 0,
         totalCharges: chargesRes.data.data.total || 0,
-        chargesAmount: (chargesRes.data.data.charges || []).reduce((sum: number, c: Charge) => sum + (c.status === 'PAID' ? c.amount : 0), 0),
+        chargesAmount: charges.reduce((sum: number, c: Charge) => sum + (c.status === 'PAID' ? c.amount : 0), 0),
         totalPayouts: payoutsRes.data.data.total || 0,
-        payoutsAmount: (payoutsRes.data.data.payouts || []).reduce((sum: number, p: Payout) => sum + (p.status === 'SUCCESS' ? p.amount : 0), 0),
+        payoutsAmount: payouts.reduce((sum: number, p: Payout) => sum + (p.status === 'SUCCESS' ? p.amount : 0), 0),
       });
 
-      setRecentCharges(chargesRes.data.data.charges || []);
-      setRecentPayouts(payoutsRes.data.data.payouts || []);
+      setRecentCharges(charges);
+      setRecentPayouts(payouts);
     } catch { /* ignore */ }
     finally { setLoading(false); }
   };
@@ -139,243 +96,153 @@ export function Dashboard() {
   const now = new Date();
   const greeting = now.getHours() < 12 ? 'Bom dia' : now.getHours() < 18 ? 'Boa tarde' : 'Boa noite';
 
+  const kpis = [
+    {
+      label: 'Clientes ativos',
+      value: loading ? '—' : stats.activeClients.toString(),
+      sub: `${stats.totalClients} total`,
+      icon: Users,
+      color: 'text-indigo-600 dark:text-indigo-400',
+      bg: 'bg-indigo-50 dark:bg-indigo-500/10',
+    },
+    {
+      label: 'Volume cobranças',
+      value: loading ? '—' : formatBRL(stats.chargesAmount),
+      sub: `${stats.totalCharges} cobranças`,
+      icon: ArrowDownToLine,
+      color: 'text-emerald-600 dark:text-emerald-400',
+      bg: 'bg-emerald-50 dark:bg-emerald-500/10',
+    },
+    {
+      label: 'Volume payouts',
+      value: loading ? '—' : formatBRL(stats.payoutsAmount),
+      sub: `${stats.totalPayouts} payouts`,
+      icon: ArrowUpFromLine,
+      color: 'text-amber-600 dark:text-amber-400',
+      bg: 'bg-amber-50 dark:bg-amber-500/10',
+    },
+    {
+      label: 'Volume total',
+      value: loading ? '—' : formatBRL(stats.chargesAmount + stats.payoutsAmount),
+      sub: 'processado',
+      icon: Wallet,
+      color: 'text-violet-600 dark:text-violet-400',
+      bg: 'bg-violet-50 dark:bg-violet-500/10',
+    },
+  ];
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-6">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
-            {greeting}, {user?.name?.split(' ')[0] || 'Admin'} 👋
+          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
+            {greeting}, {user?.name?.split(' ')[0] || 'Administrador'}
           </h1>
-          <p className="text-gray-500 dark:text-gray-400 mt-1">
-            Aqui está o resumo da sua plataforma Pix hoje.
-          </p>
+          <p className="text-[13px] text-slate-500 mt-0.5">Visão geral da plataforma Vortex Pay.</p>
         </div>
         <button
           onClick={fetchDashboard}
-          className="flex items-center gap-2 px-4 py-2.5 text-sm font-medium text-gray-600 dark:text-gray-300 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700 rounded-xl transition-all duration-200 shadow-sm"
+          className="flex items-center gap-1.5 px-3 py-2 text-[12px] font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-all"
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Atualizar
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Atualizar
         </button>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-        <StatCard
-          title="Clientes Ativos"
-          value={stats.activeClients.toString()}
-          subtitle={`${stats.totalClients} total`}
-          icon={Users}
-          color="bg-gradient-to-br from-blue-500 to-blue-600"
-          trend="+12%"
-          trendUp={true}
-          loading={loading}
-        />
-        <StatCard
-          title="Volume Cobranças"
-          value={formatBRL(stats.chargesAmount)}
-          subtitle={`${stats.totalCharges} cobranças`}
-          icon={ArrowDownToLine}
-          color="bg-gradient-to-br from-emerald-500 to-emerald-600"
-          trend="+8.2%"
-          trendUp={true}
-          loading={loading}
-        />
-        <StatCard
-          title="Volume Payouts"
-          value={formatBRL(stats.payoutsAmount)}
-          subtitle={`${stats.totalPayouts} payouts`}
-          icon={ArrowUpFromLine}
-          color="bg-gradient-to-br from-orange-500 to-orange-600"
-          trend="+5.1%"
-          trendUp={true}
-          loading={loading}
-        />
-        <StatCard
-          title="KYC Pendente"
-          value={stats.pendingKYC.toString()}
-          subtitle="aguardando aprovação"
-          icon={Activity}
-          color="bg-gradient-to-br from-purple-500 to-purple-600"
-          loading={loading}
-        />
-      </div>
-
-      {/* Charts Row */}
-      <div className="grid grid-cols-1 xl:grid-cols-3 gap-6">
-        {/* Volume Chart */}
-        <div className="xl:col-span-2 bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
-          <div className="flex items-center justify-between mb-6">
-            <div>
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white">Volume Semanal</h2>
-              <p className="text-sm text-gray-500 dark:text-gray-400">Cobranças vs Payouts (R$)</p>
-            </div>
-            <div className="flex items-center gap-4 text-xs">
-              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-emerald-500"></span> Cobranças</span>
-              <span className="flex items-center gap-1.5"><span className="w-3 h-3 rounded-full bg-orange-500"></span> Payouts</span>
-            </div>
-          </div>
-          <ResponsiveContainer width="100%" height={280}>
-            <AreaChart data={volumeData}>
-              <defs>
-                <linearGradient id="colorCobr" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#10B981" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#10B981" stopOpacity={0} />
-                </linearGradient>
-                <linearGradient id="colorPay" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="5%" stopColor="#F97316" stopOpacity={0.3} />
-                  <stop offset="95%" stopColor="#F97316" stopOpacity={0} />
-                </linearGradient>
-              </defs>
-              <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
-              <XAxis dataKey="name" tick={{ fontSize: 12 }} stroke="#9CA3AF" />
-              <YAxis tick={{ fontSize: 12 }} stroke="#9CA3AF" />
-              <Tooltip
-                contentStyle={{ borderRadius: '12px', border: '1px solid #e5e7eb', boxShadow: '0 4px 6px -1px rgba(0,0,0,0.1)' }}
-                formatter={(value: number) => [`R$ ${(value / 100).toFixed(2)}`, '']}
-              />
-              <Area type="monotone" dataKey="cobranças" stroke="#10B981" strokeWidth={2.5} fillOpacity={1} fill="url(#colorCobr)" />
-              <Area type="monotone" dataKey="payouts" stroke="#F97316" strokeWidth={2.5} fillOpacity={1} fill="url(#colorPay)" />
-            </AreaChart>
-          </ResponsiveContainer>
-        </div>
-
-        {/* Status Distribution */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
-          <h2 className="text-lg font-bold text-gray-900 dark:text-white mb-2">Status das Cobranças</h2>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">Distribuição por status</p>
-          <ResponsiveContainer width="100%" height={200}>
-            <PieChart>
-              <Pie
-                data={statusData}
-                cx="50%"
-                cy="50%"
-                innerRadius={55}
-                outerRadius={80}
-                paddingAngle={4}
-                dataKey="value"
-              >
-                {statusData.map((entry, index) => (
-                  <Cell key={`cell-${index}`} fill={entry.color} />
-                ))}
-              </Pie>
-              <Tooltip formatter={(value: number) => [`${value}%`, '']} />
-            </PieChart>
-          </ResponsiveContainer>
-          <div className="grid grid-cols-2 gap-2 mt-2">
-            {statusData.map((item) => (
-              <div key={item.name} className="flex items-center gap-2 text-sm">
-                <span className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: item.color }}></span>
-                <span className="text-gray-600 dark:text-gray-400">{item.name}</span>
-                <span className="font-semibold text-gray-900 dark:text-white ml-auto">{item.value}%</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-
-      {/* Hourly Volume */}
-      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Volume por Hora</h2>
-            <p className="text-sm text-gray-500 dark:text-gray-400">Distribuição de transações nas últimas 24h</p>
-          </div>
-          <div className="flex items-center gap-2 text-sm text-gray-500">
-            <TrendingUp className="w-4 h-4" />
-            <span>Pico: 14h</span>
-          </div>
-        </div>
-        <ResponsiveContainer width="100%" height={180}>
-          <BarChart data={hourlyData}>
-            <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" vertical={false} />
-            <XAxis dataKey="hour" tick={{ fontSize: 10 }} stroke="#9CA3AF" interval={2} />
-            <YAxis tick={{ fontSize: 10 }} stroke="#9CA3AF" />
-            <Tooltip
-              contentStyle={{ borderRadius: '12px', border: '1px solid #e5e7eb' }}
-              formatter={(value: number) => [`R$ ${(value / 100).toFixed(2)}`, 'Volume']}
-            />
-            <Bar dataKey="volume" fill="#6366F1" radius={[4, 4, 0, 0]} />
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-
-      {/* Recent Activity */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <Wallet className="w-5 h-5 text-emerald-500" /> Últimas Cobranças
-            </h2>
-            <span className="text-xs text-gray-400">{recentCharges.length} recentes</span>
-          </div>
-          {recentCharges.length === 0 ? (
-            <div className="flex items-center justify-center py-16 text-gray-400">
-              <div className="text-center">
-                <ArrowDownToLine className="w-10 h-10 mx-auto mb-3 opacity-30" />
-                <p className="text-sm font-medium">Nenhuma cobrança registrada</p>
-                <p className="text-xs mt-1">As cobranças aparecerão aqui</p>
+      {/* KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {kpis.map((kpi) => (
+          <div key={kpi.label} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
+            <div className="flex items-center justify-between mb-3">
+              <span className="text-[12px] font-medium text-slate-500 dark:text-slate-400">{kpi.label}</span>
+              <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${kpi.bg}`}>
+                <kpi.icon className={`w-4 h-4 ${kpi.color}`} />
               </div>
             </div>
-          ) : (
-            <div className="space-y-2">
-              {recentCharges.map(charge => (
-                <div key={charge.id} className="flex items-center justify-between p-3.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all duration-200 cursor-pointer group">
-                  <div className="flex items-center gap-3">
-                    <div className={`p-2.5 rounded-xl transition-colors ${charge.status === 'PAID' ? 'bg-green-50 dark:bg-green-900/20 group-hover:bg-green-100' : 'bg-gray-50 dark:bg-gray-700 group-hover:bg-gray-100'}`}>
-                      {charge.status === 'PAID' ? <CheckCircle className="w-4 h-4 text-green-500" /> : <Clock className="w-4 h-4 text-gray-400" />}
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900 dark:text-white">{charge.description || 'Cobrança Pix'}</p>
-                      <p className="text-xs text-gray-400">{formatDate(charge.created_at || charge.createdAt || '')}</p>
-                    </div>
+            <div className="text-[22px] font-bold text-slate-900 dark:text-white tracking-tight">
+              {loading ? (
+                <div className="h-7 w-24 bg-slate-100 dark:bg-slate-800 animate-pulse rounded" />
+              ) : kpi.value}
+            </div>
+            <p className="text-[11px] text-slate-400 mt-1">{kpi.sub}</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Tables */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Recent Charges */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+            <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white">Cobranças recentes</h2>
+            <button onClick={() => navigate('/charges')} className="text-[12px] text-indigo-600 dark:text-indigo-400 font-medium hover:underline flex items-center gap-0.5">
+              Ver todas <ChevronRight className="w-3 h-3" />
+            </button>
+          </div>
+          {recentCharges.length > 0 ? (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {recentCharges.slice(0, 5).map((charge) => (
+                <div key={charge.id} className="flex items-center justify-between px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[13px] font-medium text-slate-800 dark:text-slate-200 truncate">
+                      {charge.description || `Cobrança ${charge.id.slice(0, 8)}`}
+                    </p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">{formatDate(charge.created_at || charge.createdAt || '')}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-sm font-bold text-gray-900 dark:text-white">{formatBRL(charge.amount)}</p>
-                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${getStatusColor(charge.status)}`}>{charge.status}</span>
+                  <div className="flex items-center gap-3 ml-3">
+                    <StatusBadge status={charge.status} />
+                    <span className="text-[13px] font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                      {formatBRL(charge.amount)}
+                    </span>
                   </div>
                 </div>
               ))}
+            </div>
+          ) : (
+            <div className="px-4 py-12 text-center">
+              <ArrowDownToLine className="w-8 h-8 text-slate-200 dark:text-slate-700 mx-auto mb-2" />
+              <p className="text-[13px] font-medium text-slate-500">Nenhuma cobrança registrada</p>
+              <button onClick={() => navigate('/charges')} className="text-[12px] text-indigo-600 font-medium mt-1.5 hover:underline">
+                Criar primeira cobrança
+              </button>
             </div>
           )}
         </div>
 
-        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-6">
-          <div className="flex items-center justify-between mb-5">
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white flex items-center gap-2">
-              <ArrowUpFromLine className="w-5 h-5 text-orange-500" /> Últimos Payouts
-            </h2>
-            <span className="text-xs text-gray-400">{recentPayouts.length} recentes</span>
+        {/* Recent Payouts */}
+        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
+            <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white">Payouts recentes</h2>
+            <button onClick={() => navigate('/payouts')} className="text-[12px] text-indigo-600 dark:text-indigo-400 font-medium hover:underline flex items-center gap-0.5">
+              Ver todos <ChevronRight className="w-3 h-3" />
+            </button>
           </div>
-          {recentPayouts.length === 0 ? (
-            <div className="flex items-center justify-center py-16 text-gray-400">
-              <div className="text-center">
-                <ArrowUpFromLine className="w-10 h-10 mx-auto mb-3 opacity-30" />
-                <p className="text-sm font-medium">Nenhum payout registrado</p>
-                <p className="text-xs mt-1">Os payouts aparecerão aqui</p>
-              </div>
-            </div>
-          ) : (
-            <div className="space-y-2">
-              {recentPayouts.map(payout => (
-                <div key={payout.id} className="flex items-center justify-between p-3.5 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all duration-200 cursor-pointer group">
-                  <div className="flex items-center gap-3">
-                    <div className={`p-2.5 rounded-xl transition-colors ${payout.status === 'SUCCESS' ? 'bg-green-50 dark:bg-green-900/20' : payout.status === 'FAILED' ? 'bg-red-50 dark:bg-red-900/20' : 'bg-gray-50 dark:bg-gray-700'}`}>
-                      {payout.status === 'SUCCESS' ? <CheckCircle className="w-4 h-4 text-green-500" /> :
-                       payout.status === 'FAILED' ? <XCircle className="w-4 h-4 text-red-500" /> :
-                       <Clock className="w-4 h-4 text-gray-400" />}
-                    </div>
-                    <div>
-                      <p className="text-sm font-semibold text-gray-900 dark:text-white">{payout.pix_key || payout.pixKey}</p>
-                      <p className="text-xs text-gray-400">{formatDate(payout.created_at || payout.createdAt || '')}</p>
-                    </div>
+          {recentPayouts.length > 0 ? (
+            <div className="divide-y divide-slate-100 dark:divide-slate-800">
+              {recentPayouts.slice(0, 5).map((payout) => (
+                <div key={payout.id} className="flex items-center justify-between px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+                  <div className="flex-1 min-w-0">
+                    <p className="text-[13px] font-medium text-slate-800 dark:text-slate-200 truncate">
+                      {payout.pix_key || payout.pixKey || `Payout ${payout.id.slice(0, 8)}`}
+                    </p>
+                    <p className="text-[11px] text-slate-400 mt-0.5">{formatDate(payout.created_at || payout.createdAt || '')}</p>
                   </div>
-                  <div className="text-right">
-                    <p className="text-sm font-bold text-gray-900 dark:text-white">{formatBRL(payout.amount)}</p>
-                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold ${getStatusColor(payout.status)}`}>{payout.status}</span>
+                  <div className="flex items-center gap-3 ml-3">
+                    <StatusBadge status={payout.status} />
+                    <span className="text-[13px] font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                      {formatBRL(payout.amount)}
+                    </span>
                   </div>
                 </div>
               ))}
+            </div>
+          ) : (
+            <div className="px-4 py-12 text-center">
+              <ArrowUpFromLine className="w-8 h-8 text-slate-200 dark:text-slate-700 mx-auto mb-2" />
+              <p className="text-[13px] font-medium text-slate-500">Nenhum payout registrado</p>
+              <button onClick={() => navigate('/payouts')} className="text-[12px] text-indigo-600 font-medium mt-1.5 hover:underline">
+                Solicitar primeiro payout
+              </button>
             </div>
           )}
         </div>
