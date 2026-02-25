@@ -1,0 +1,52 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: pix-platform-ingress
+  namespace: pix-platform
+  annotations:
+    nginx.ingress.kubernetes.io/ssl-redirect: "true"
+    nginx.ingress.kubernetes.io/rate-limit: "100"
+    nginx.ingress.kubernetes.io/rate-limit-window: "1m"
+    nginx.ingress.kubernetes.io/proxy-body-size: "10m"
+    cert-manager.io/cluster-issuer: letsencrypt-prod
+  labels:
+    app.kubernetes.io/name: pix-platform
+spec:
+  ingressClassName: nginx
+  tls:
+    - hosts:
+        - api.pixplatform.com
+        - admin.pixplatform.com
+        - app.pixplatform.com
+      secretName: pix-platform-tls
+  rules:
+    - host: api.pixplatform.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pix-backend
+                port:
+                  number: 3000
+    - host: admin.pixplatform.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pix-admin-frontend
+                port:
+                  number: 80
+    - host: app.pixplatform.com
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: pix-client-portal
+                port:
+                  number: 80

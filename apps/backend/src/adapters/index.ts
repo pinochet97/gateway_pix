@@ -11,3 +11,4 @@ export type {
 } from './ProviderAdapter';
 
 export { MockProviderAdapter } from './MockProviderAdapter';
+export { WooviProviderAdapter } from './WooviProviderAdapter';

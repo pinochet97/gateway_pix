@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pix Platform — Infraestrutura de Pagamentos Pix</title>
+  <meta name="description" content="Plataforma completa para gestão de pagamentos Pix. Cobranças, payouts, conciliação, antifraude e ledger em uma única API." />
+  <meta name="keywords" content="pix, pagamentos, api, fintech, cobrança, payout, conciliação" />
+  <meta property="og:title" content="Pix Platform — Infraestrutura de Pagamentos Pix" />
+  <meta property="og:description" content="A plataforma completa para empresas que precisam processar Pix em escala." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --indigo: #6366F1;
+      --indigo-dark: #4F46E5;
+      --purple: #8B5CF6;
+      --emerald: #10B981;
+      --gray-50: #F9FAFB;
+      --gray-100: #F3F4F6;
+      --gray-200: #E5E7EB;
+      --gray-400: #9CA3AF;
+      --gray-500: #6B7280;
+      --gray-600: #4B5563;
+      --gray-700: #374151;
+      --gray-800: #1F2937;
+      --gray-900: #111827;
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'Inter', -apple-system, sans-serif; color: var(--gray-900); line-height: 1.6; overflow-x: hidden; }
+
+    /* Navbar */
+    .navbar { position: fixed; top: 0; left: 0; right: 0; z-index: 100; padding: 1rem 2rem; transition: all 0.3s; }
+    .navbar.scrolled { background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .navbar-inner { max-width: 1200px; margin: 0 auto; display: flex; align-items: center; justify-content: space-between; }
+    .logo { display: flex; align-items: center; gap: 0.75rem; text-decoration: none; color: white; }
+    .navbar.scrolled .logo { color: var(--gray-900); }
+    .logo-icon { width: 40px; height: 40px; background: linear-gradient(135deg, var(--indigo), var(--purple)); border-radius: 12px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 14px; color: white; }
+    .logo-text { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.02em; }
+    .nav-links { display: flex; align-items: center; gap: 2rem; }
+    .nav-links a { text-decoration: none; color: rgba(255,255,255,0.8); font-size: 0.875rem; font-weight: 500; transition: color 0.2s; }
+    .navbar.scrolled .nav-links a { color: var(--gray-600); }
+    .nav-links a:hover { color: white; }
+    .navbar.scrolled .nav-links a:hover { color: var(--gray-900); }
+    .btn { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.625rem 1.5rem; border-radius: 12px; font-size: 0.875rem; font-weight: 600; text-decoration: none; transition: all 0.2s; border: none; cursor: pointer; }
+    .btn-primary { background: linear-gradient(135deg, var(--indigo), var(--indigo-dark)); color: white; box-shadow: 0 4px 14px rgba(99,102,241,0.35); }
+    .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 6px 20px rgba(99,102,241,0.45); }
+    .btn-outline { background: transparent; color: white; border: 1.5px solid rgba(255,255,255,0.3); }
+    .btn-outline:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.5); }
+    .navbar.scrolled .btn-outline { color: var(--gray-700); border-color: var(--gray-200); }
+
+    /* Hero */
+    .hero { min-height: 100vh; background: linear-gradient(135deg, #0F0F23 0%, #1a1a3e 40%, #2d1b69 100%); display: flex; align-items: center; position: relative; overflow: hidden; padding: 6rem 2rem 4rem; }
+    .hero::before { content: ''; position: absolute; top: -50%; right: -30%; width: 80%; height: 200%; background: radial-gradient(circle, rgba(99,102,241,0.15) 0%, transparent 60%); }
+    .hero::after { content: ''; position: absolute; bottom: -30%; left: -20%; width: 60%; height: 120%; background: radial-gradient(circle, rgba(139,92,246,0.1) 0%, transparent 60%); }
+    .hero-inner { max-width: 1200px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; position: relative; z-index: 1; }
+    .hero-badge { display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.375rem 1rem; background: rgba(99,102,241,0.15); border: 1px solid rgba(99,102,241,0.3); border-radius: 100px; font-size: 0.75rem; font-weight: 600; color: #A5B4FC; margin-bottom: 1.5rem; }
+    .hero-badge span { width: 6px; height: 6px; background: var(--emerald); border-radius: 50%; animation: pulse 2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.5; } }
+    .hero h1 { font-size: 3.5rem; font-weight: 900; line-height: 1.1; letter-spacing: -0.03em; color: white; margin-bottom: 1.5rem; }
+    .hero h1 .gradient { background: linear-gradient(135deg, #818CF8, #C084FC); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+    .hero p { font-size: 1.125rem; color: rgba(255,255,255,0.6); max-width: 500px; margin-bottom: 2rem; line-height: 1.7; }
+    .hero-actions { display: flex; gap: 1rem; flex-wrap: wrap; }
+    .hero-stats { display: flex; gap: 3rem; margin-top: 3rem; }
+    .hero-stat { text-align: left; }
+    .hero-stat-value { font-size: 2rem; font-weight: 800; color: white; }
+    .hero-stat-label { font-size: 0.75rem; color: rgba(255,255,255,0.4); margin-top: 0.25rem; }
+
+    /* Hero Visual */
+    .hero-visual { position: relative; }
+    .dashboard-preview { background: rgba(255,255,255,0.05); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); border-radius: 20px; padding: 1.5rem; box-shadow: 0 25px 50px rgba(0,0,0,0.3); }
+    .preview-header { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .preview-dot { width: 10px; height: 10px; border-radius: 50%; }
+    .preview-dot.red { background: #EF4444; }
+    .preview-dot.yellow { background: #F59E0B; }
+    .preview-dot.green { background: #10B981; }
+    .preview-row { display: flex; gap: 0.75rem; margin-bottom: 0.75rem; }
+    .preview-card { flex: 1; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); border-radius: 12px; padding: 1rem; }
+    .preview-card-label { font-size: 0.625rem; color: rgba(255,255,255,0.4); text-transform: uppercase; letter-spacing: 0.05em; }
+    .preview-card-value { font-size: 1.25rem; font-weight: 700; color: white; margin-top: 0.25rem; }
+    .preview-bar { height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; margin-top: 0.5rem; overflow: hidden; }
+    .preview-bar-fill { height: 100%; border-radius: 4px; }
+    .preview-bar-fill.green { background: linear-gradient(90deg, var(--emerald), #34D399); width: 75%; }
+    .preview-bar-fill.indigo { background: linear-gradient(90deg, var(--indigo), var(--purple)); width: 60%; }
+    .preview-bar-fill.orange { background: linear-gradient(90deg, #F97316, #FB923C); width: 45%; }
+    .preview-chart { height: 120px; display: flex; align-items: flex-end; gap: 4px; margin-top: 1rem; }
+    .preview-chart-bar { flex: 1; background: linear-gradient(to top, rgba(99,102,241,0.3), rgba(99,102,241,0.8)); border-radius: 4px 4px 0 0; min-height: 10px; animation: grow 1.5s ease-out; }
+    @keyframes grow { from { height: 0; } }
+
+    /* Section */
+    section { padding: 6rem 2rem; }
+    .section-inner { max-width: 1200px; margin: 0 auto; }
+    .section-header { text-align: center; margin-bottom: 4rem; }
+    .section-header h2 { font-size: 2.5rem; font-weight: 800; letter-spacing: -0.02em; color: var(--gray-900); margin-bottom: 1rem; }
+    .section-header p { font-size: 1.125rem; color: var(--gray-500); max-width: 600px; margin: 0 auto; }
+
+    /* Features */
+    .features-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; }
+    .feature-card { padding: 2rem; border-radius: 20px; border: 1px solid var(--gray-100); background: white; transition: all 0.3s; }
+    .feature-card:hover { transform: translateY(-4px); box-shadow: 0 20px 40px rgba(0,0,0,0.08); border-color: transparent; }
+    .feature-icon { width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center; margin-bottom: 1.25rem; font-size: 1.5rem; }
+    .feature-card h3 { font-size: 1.125rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .feature-card p { font-size: 0.875rem; color: var(--gray-500); line-height: 1.6; }
+
+    /* Pricing */
+    .pricing-section { background: var(--gray-50); }
+    .pricing-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem; align-items: start; }
+    .pricing-card { background: white; border-radius: 20px; padding: 2.5rem; border: 2px solid var(--gray-100); transition: all 0.3s; }
+    .pricing-card.popular { border-color: var(--indigo); position: relative; transform: scale(1.05); box-shadow: 0 20px 40px rgba(99,102,241,0.15); }
+    .pricing-card.popular::before { content: 'Mais Popular'; position: absolute; top: -12px; left: 50%; transform: translateX(-50%); background: linear-gradient(135deg, var(--indigo), var(--purple)); color: white; padding: 0.25rem 1rem; border-radius: 100px; font-size: 0.75rem; font-weight: 600; }
+    .pricing-name { font-size: 1.125rem; font-weight: 700; margin-bottom: 0.5rem; }
+    .pricing-price { font-size: 2.5rem; font-weight: 900; margin: 1rem 0; }
+    .pricing-price span { font-size: 0.875rem; font-weight: 500; color: var(--gray-400); }
+    .pricing-desc { font-size: 0.875rem; color: var(--gray-500); margin-bottom: 1.5rem; }
+    .pricing-features { list-style: none; margin-bottom: 2rem; }
+    .pricing-features li { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; font-size: 0.875rem; color: var(--gray-600); }
+    .pricing-features li::before { content: '✓'; color: var(--emerald); font-weight: 700; }
+    .btn-full { width: 100%; justify-content: center; padding: 0.875rem; }
+    .btn-secondary { background: var(--gray-100); color: var(--gray-700); }
+    .btn-secondary:hover { background: var(--gray-200); }
+
+    /* API Preview */
+    .api-section { background: var(--gray-900); color: white; }
+    .api-section .section-header h2 { color: white; }
+    .api-section .section-header p { color: rgba(255,255,255,0.5); }
+    .api-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4rem; align-items: center; }
+    .api-text h3 { font-size: 1.5rem; font-weight: 700; margin-bottom: 1rem; }
+    .api-text p { color: rgba(255,255,255,0.6); margin-bottom: 1.5rem; }
+    .api-features { list-style: none; }
+    .api-features li { display: flex; align-items: center; gap: 0.75rem; padding: 0.5rem 0; font-size: 0.875rem; color: rgba(255,255,255,0.7); }
+    .api-features li::before { content: '→'; color: var(--indigo); font-weight: 700; }
+    .code-block { background: #0D1117; border: 1px solid rgba(255,255,255,0.1); border-radius: 16px; padding: 1.5rem; font-family: 'JetBrains Mono', monospace; font-size: 0.8rem; line-height: 1.8; overflow-x: auto; }
+    .code-block .keyword { color: #FF7B72; }
+    .code-block .string { color: #A5D6FF; }
+    .code-block .comment { color: #8B949E; }
+    .code-block .func { color: #D2A8FF; }
+    .code-block .number { color: #79C0FF; }
+
+    /* CTA */
+    .cta-section { background: linear-gradient(135deg, var(--indigo), var(--purple)); text-align: center; padding: 5rem 2rem; }
+    .cta-section h2 { font-size: 2.5rem; font-weight: 800; color: white; margin-bottom: 1rem; }
+    .cta-section p { font-size: 1.125rem; color: rgba(255,255,255,0.7); margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+    .btn-white { background: white; color: var(--indigo-dark); font-weight: 700; }
+    .btn-white:hover { transform: translateY(-1px); box-shadow: 0 10px 25px rgba(0,0,0,0.2); }
+
+    /* Footer */
+    footer { background: var(--gray-900); color: rgba(255,255,255,0.5); padding: 3rem 2rem; }
+    .footer-inner { max-width: 1200px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+    .footer-links { display: flex; gap: 2rem; }
+    .footer-links a { color: rgba(255,255,255,0.5); text-decoration: none; font-size: 0.875rem; transition: color 0.2s; }
+    .footer-links a:hover { color: white; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero-inner { grid-template-columns: 1fr; text-align: center; }
+      .hero h1 { font-size: 2.25rem; }
+      .hero p { margin: 0 auto 2rem; }
+      .hero-actions { justify-content: center; }
+      .hero-stats { justify-content: center; }
+      .hero-visual { display: none; }
+      .features-grid { grid-template-columns: 1fr; }
+      .pricing-grid { grid-template-columns: 1fr; }
+      .pricing-card.popular { transform: none; }
+      .api-grid { grid-template-columns: 1fr; }
+      .nav-links { display: none; }
+      .footer-inner { flex-direction: column; gap: 1rem; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <nav class="navbar" id="navbar">
+    <div class="navbar-inner">
+      <a href="#" class="logo">
+        <div class="logo-icon">⚡</div>
+        <span class="logo-text">Pix Platform</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Recursos</a>
+        <a href="#api">API</a>
+        <a href="#pricing">Planos</a>
+        <a href="#" class="btn btn-outline">Documentação</a>
+        <a href="#" class="btn btn-primary">Começar Agora</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="hero-inner">
+      <div>
+        <div class="hero-badge">
+          <span></span>
+          API disponível — Sandbox aberto
+        </div>
+        <h1>
+          Infraestrutura<br>
+          completa para<br>
+          <span class="gradient">pagamentos Pix</span>
+        </h1>
+        <p>
+          Uma única API para cobranças, payouts, conciliação, antifraude e ledger contábil.
+          Integre em minutos, escale para milhões.
+        </p>
+        <div class="hero-actions">
+          <a href="#" class="btn btn-primary" style="padding: 0.875rem 2rem; font-size: 1rem;">
+            Criar Conta Grátis →
+          </a>
+          <a href="#" class="btn btn-outline" style="padding: 0.875rem 2rem; font-size: 1rem;">
+            Ver Documentação
+          </a>
+        </div>
+        <div class="hero-stats">
+          <div class="hero-stat">
+            <div class="hero-stat-value">99.9%</div>
+            <div class="hero-stat-label">Uptime garantido</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-value">&lt;200ms</div>
+            <div class="hero-stat-label">Latência média</div>
+          </div>
+          <div class="hero-stat">
+            <div class="hero-stat-value">24/7</div>
+            <div class="hero-stat-label">Monitoramento</div>
+          </div>
+        </div>
+      </div>
+      <div class="hero-visual">
+        <div class="dashboard-preview">
+          <div class="preview-header">
+            <div class="preview-dot red"></div>
+            <div class="preview-dot yellow"></div>
+            <div class="preview-dot green"></div>
+          </div>
+          <div class="preview-row">
+            <div class="preview-card">
+              <div class="preview-card-label">Volume Hoje</div>
+              <div class="preview-card-value">R$ 847K</div>
+              <div class="preview-bar"><div class="preview-bar-fill green"></div></div>
+            </div>
+            <div class="preview-card">
+              <div class="preview-card-label">Cobranças</div>
+              <div class="preview-card-value">2.341</div>
+              <div class="preview-bar"><div class="preview-bar-fill indigo"></div></div>
+            </div>
+            <div class="preview-card">
+              <div class="preview-card-label">Payouts</div>
+              <div class="preview-card-value">892</div>
+              <div class="preview-bar"><div class="preview-bar-fill orange"></div></div>
+            </div>
+          </div>
+          <div class="preview-chart">
+            <div class="preview-chart-bar" style="height:40%"></div>
+            <div class="preview-chart-bar" style="height:65%"></div>
+            <div class="preview-chart-bar" style="height:50%"></div>
+            <div class="preview-chart-bar" style="height:80%"></div>
+            <div class="preview-chart-bar" style="height:70%"></div>
+            <div class="preview-chart-bar" style="height:90%"></div>
+            <div class="preview-chart-bar" style="height:60%"></div>
+            <div class="preview-chart-bar" style="height:75%"></div>
+            <div class="preview-chart-bar" style="height:85%"></div>
+            <div class="preview-chart-bar" style="height:95%"></div>
+            <div class="preview-chart-bar" style="height:70%"></div>
+            <div class="preview-chart-bar" style="height:55%"></div>
+            <div class="preview-chart-bar" style="height:80%"></div>
+            <div class="preview-chart-bar" style="height:65%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section id="features">
+    <div class="section-inner">
+      <div class="section-header">
+        <h2>Tudo que você precisa para processar Pix</h2>
+        <p>Uma plataforma completa com 13 módulos integrados para gestão de pagamentos Pix em escala.</p>
+      </div>
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #EEF2FF; color: var(--indigo);">📥</div>
+          <h3>Pix Cobrança</h3>
+          <p>Crie cobranças Pix com QR Code dinâmico, copia-e-cola e webhooks em tempo real. Suporte a expiração e idempotência.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #FEF3C7; color: #D97706;">📤</div>
+          <h3>Pix Payout</h3>
+          <p>Envie pagamentos via Pix para qualquer chave. Validação automática, hold de saldo e rastreamento completo.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #D1FAE5; color: var(--emerald);">📒</div>
+          <h3>Ledger Contábil</h3>
+          <p>Ledger append-only com dupla entrada. Saldo disponível, pendente e total calculados em tempo real com locks.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #FCE7F3; color: #EC4899;">🛡️</div>
+          <h3>Antifraude</h3>
+          <p>Motor de regras configurável com alertas em tempo real. Bloqueio automático de transações suspeitas.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #E0E7FF; color: #4F46E5;">🔄</div>
+          <h3>Conciliação</h3>
+          <p>Conciliação automática diária entre ledger e provedor. Relatórios detalhados e exportação CSV.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #FEE2E2; color: #EF4444;">👤</div>
+          <h3>KYC &amp; Onboarding</h3>
+          <p>Cadastro de clientes PF e PJ com verificação KYC em 3 níveis. Aprovação manual ou automática.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #F3E8FF; color: var(--purple);">🔑</div>
+          <h3>API Keys &amp; Webhooks</h3>
+          <p>Portal do cliente com gestão de chaves de API e configuração de webhooks por evento.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #ECFDF5; color: #059669;">📊</div>
+          <h3>Dashboard Analytics</h3>
+          <p>Painel administrativo com gráficos em tempo real, KPIs, volume por hora e distribuição de status.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon" style="background: #FFF7ED; color: #EA580C;">📋</div>
+          <h3>Auditoria Completa</h3>
+          <p>Log de todas as ações administrativas com IP, user agent e detalhes. Compliance total.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- API Section -->
+  <section class="api-section" id="api">
+    <div class="section-inner">
+      <div class="api-grid">
+        <div class="api-text">
+          <h3>API REST moderna e bem documentada</h3>
+          <p>Integre em minutos com nossa API RESTful. Swagger interativo, SDKs e exemplos prontos para uso.</p>
+          <ul class="api-features">
+            <li>Autenticação via Bearer Token (JWT)</li>
+            <li>Swagger/OpenAPI com Try It Out</li>
+            <li>Webhooks para eventos em tempo real</li>
+            <li>Idempotência nativa em todas as operações</li>
+            <li>Rate limiting inteligente por endpoint</li>
+            <li>Ambiente sandbox para testes</li>
+          </ul>
+        </div>
+        <div>
+          <div class="code-block">
+            <span class="comment">// Criar uma cobrança Pix</span><br>
+            <span class="keyword">const</span> response = <span class="keyword">await</span> <span class="func">fetch</span>(<span class="string">'https://api.pixplatform.com/v1/charges'</span>, {<br>
+            &nbsp;&nbsp;<span class="keyword">method</span>: <span class="string">'POST'</span>,<br>
+            &nbsp;&nbsp;<span class="keyword">headers</span>: {<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">'Authorization'</span>: <span class="string">`Bearer ${token}`</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">'Content-Type'</span>: <span class="string">'application/json'</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="string">'X-Idempotency-Key'</span>: <span class="string">'unique-key-123'</span>,<br>
+            &nbsp;&nbsp;},<br>
+            &nbsp;&nbsp;<span class="keyword">body</span>: <span class="func">JSON.stringify</span>({<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">amount</span>: <span class="number">10000</span>, <span class="comment">// R$ 100,00</span><br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">description</span>: <span class="string">'Pedido #1234'</span>,<br>
+            &nbsp;&nbsp;&nbsp;&nbsp;<span class="keyword">clientId</span>: <span class="string">'uuid-do-cliente'</span>,<br>
+            &nbsp;&nbsp;}),<br>
+            });<br><br>
+            <span class="comment">// Resposta com QR Code e copia-e-cola</span><br>
+            <span class="keyword">const</span> { qrCode, pixKey, expiresAt } = <span class="keyword">await</span> response.<span class="func">json</span>();
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing -->
+  <section class="pricing-section" id="pricing">
+    <div class="section-inner">
+      <div class="section-header">
+        <h2>Planos para cada fase do seu negócio</h2>
+        <p>Comece grátis no sandbox. Escale conforme cresce.</p>
+      </div>
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div class="pricing-name">Startup</div>
+          <div class="pricing-desc">Para quem está começando</div>
+          <div class="pricing-price">R$ 299<span>/mês</span></div>
+          <ul class="pricing-features">
+            <li>Até 1.000 transações/mês</li>
+            <li>API REST completa</li>
+            <li>Painel administrativo</li>
+            <li>Webhooks</li>
+            <li>Suporte por e-mail</li>
+          </ul>
+          <a href="#" class="btn btn-secondary btn-full">Começar</a>
+        </div>
+        <div class="pricing-card popular">
+          <div class="pricing-name">Business</div>
+          <div class="pricing-desc">Para empresas em crescimento</div>
+          <div class="pricing-price">R$ 899<span>/mês</span></div>
+          <ul class="pricing-features">
+            <li>Até 50.000 transações/mês</li>
+            <li>Tudo do Startup</li>
+            <li>Portal do cliente</li>
+            <li>Antifraude avançado</li>
+            <li>Conciliação automática</li>
+            <li>Suporte prioritário</li>
+          </ul>
+          <a href="#" class="btn btn-primary btn-full">Começar</a>
+        </div>
+        <div class="pricing-card">
+          <div class="pricing-name">Enterprise</div>
+          <div class="pricing-desc">Para operações em escala</div>
+          <div class="pricing-price">Sob consulta</div>
+          <ul class="pricing-features">
+            <li>Transações ilimitadas</li>
+            <li>Tudo do Business</li>
+            <li>SLA 99.99%</li>
+            <li>Infraestrutura dedicada</li>
+            <li>Gerente de conta</li>
+            <li>Integração customizada</li>
+          </ul>
+          <a href="#" class="btn btn-secondary btn-full">Falar com Vendas</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta-section">
+    <h2>Pronto para começar?</h2>
+    <p>Crie sua conta em 2 minutos e comece a testar no sandbox. Sem cartão de crédito.</p>
+    <a href="#" class="btn btn-white" style="padding: 1rem 2.5rem; font-size: 1rem;">
+      Criar Conta Grátis →
+    </a>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-inner">
+      <span style="font-size: 0.875rem;">&copy; 2026 Pix Platform. Todos os direitos reservados.</span>
+      <div class="footer-links">
+        <a href="#">Documentação</a>
+        <a href="#">API Reference</a>
+        <a href="#">Status</a>
+        <a href="#">Termos</a>
+        <a href="#">Privacidade</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Navbar scroll effect
+    window.addEventListener('scroll', () => {
+      document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 50);
+    });
+  </script>
+</body>
+</html>

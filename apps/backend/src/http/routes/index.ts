@@ -6,6 +6,7 @@ import chargeRoutes from './chargeRoutes';
 import payoutRoutes from './payoutRoutes';
 import auditRoutes from './auditRoutes';
 import dashboardRoutes from './dashboardRoutes';
+import clientPortalRoutes from './clientPortalRoutes';
 
 const router = Router();
 
@@ -29,5 +30,8 @@ router.use('/payouts', payoutRoutes);
 
 // Audit log routes
 router.use('/audit', auditRoutes);
+
+// Client Portal routes
+router.use('/', clientPortalRoutes);
 
 export { router as apiRoutes };
