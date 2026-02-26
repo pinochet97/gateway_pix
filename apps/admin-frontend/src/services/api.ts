@@ -1,5 +1,7 @@
 import axios from 'axios';
 
+// Em produção, VITE_API_URL aponta para o backend (ex: https://vortexpay-api.onrender.com/api/v1)
+// Em dev, o proxy do Vite redireciona /api para localhost:3000
 const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
 
 export const api = axios.create({
@@ -44,8 +46,11 @@ export const authApi = {
 };
 
 // Health API
+const HEALTH_BASE = import.meta.env.VITE_API_URL
+  ? import.meta.env.VITE_API_URL.replace('/api/v1', '')
+  : '';
 export const healthApi = {
-  check: () => axios.get('/health'),
+  check: () => axios.get(`${HEALTH_BASE}/health`),
 };
 
 // Clients API

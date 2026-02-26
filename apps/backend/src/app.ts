@@ -18,8 +18,13 @@ app.use(helmet({
   crossOriginOpenerPolicy: false,
   crossOriginResourcePolicy: false,
 }));
+// CORS: em produção, use CORS_ORIGIN para restringir origens
+// Formato: "https://admin.vortexpay.com,https://portal.vortexpay.com" ou "*"
+const corsOrigin = process.env.CORS_ORIGIN || '*';
+const allowedOrigins = corsOrigin === '*' ? '*' : corsOrigin.split(',').map(o => o.trim());
+
 app.use(cors({
-  origin: '*', // Permitir qualquer origem em desenvolvimento
+  origin: allowedOrigins === '*' ? true : allowedOrigins,
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id', 'X-Idempotency-Key'],
