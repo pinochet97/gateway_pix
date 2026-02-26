@@ -6,6 +6,10 @@ export const globalRateLimiter = rateLimit({
   max: env.rateLimitMaxRequests,
   standardHeaders: true,
   legacyHeaders: false,
+  skip: (req) => {
+    // Isentar health checks do rate limiting (Render faz checks frequentes)
+    return req.path === '/health' || req.path === '/health/live' || req.path === '/health/ready';
+  },
   message: {
     success: false,
     error: {
