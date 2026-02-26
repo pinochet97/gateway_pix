@@ -6,8 +6,8 @@
 
 ---
 
-[![Backend CI/CD](https://img.shields.io/github/actions/workflow/status/pinochet97/pix-platform/backend.yml?label=Backend&style=for-the-badge)](https://github.com/pinochet97/pix-platform/actions)
-[![Frontend CI/CD](https://img.shields.io/github/actions/workflow/status/pinochet97/pix-platform/frontend.yml?label=Frontend&style=for-the-badge)](https://github.com/pinochet97/pix-platform/actions)
+[![Deploy Backend](https://img.shields.io/badge/Backend-Render-46E3B7?style=for-the-badge&logo=render&logoColor=white)](https://vortexpay-api.onrender.com)
+[![Deploy Frontend](https://img.shields.io/badge/Frontend-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://vortexpay-admin.vercel.app)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0-3178C6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![React](https://img.shields.io/badge/React-18-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://reactjs.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-18-339933?style=for-the-badge&logo=node.js&logoColor=white)](https://nodejs.org/)
