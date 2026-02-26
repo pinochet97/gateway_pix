@@ -1,10 +1,10 @@
+<div align="center">
+
 # Vortex Pay
 
 **Infraestrutura Pix completa para sua empresa, pronta para produção.**
 
 ---
-
-<div align="center">
 
 [![Backend CI/CD](https://img.shields.io/github/actions/workflow/status/pinochet97/pix-platform/backend.yml?label=Backend&style=for-the-badge)](https://github.com/pinochet97/pix-platform/actions)
 [![Frontend CI/CD](https://img.shields.io/github/actions/workflow/status/pinochet97/pix-platform/frontend.yml?label=Frontend&style=for-the-badge)](https://github.com/pinochet97/pix-platform/actions)
@@ -75,6 +75,68 @@ O projeto é um monorepo gerenciado com `npm workspaces`, contendo 4 aplicaçõe
 
 ---
 
+## Módulos
+
+O desenvolvimento segue uma abordagem modular e incremental, com 13 módulos que cobrem todo o ciclo de vida de uma operação Pix.
+
+| # | Módulo | Descrição | Status |
+|---|---|---|:---:|
+| M1 | **Fundação** | Stack tecnológica, monorepo, auth admin, health check, logging, Docker Compose | ✅ |
+| M2 | **Banco + Migrations** | Schema completo com 15+ tabelas: clientes, cobranças, payouts, ledger, holds, limits, refunds, audit | ✅ |
+| M3 | **Ledger** | Sistema contábil append-only com crédito/débito, saldo pendente e disponível, advisory locks | ✅ |
+| M4 | **Onboarding** | APIs e telas para cadastro de clientes PF/PJ e processo de aprovação KYC | ✅ |
+| M5 | **Limites + Hold** | Motor de regras para limites transacionais por nível de cliente e retenção de saldo | ✅ |
+| M6 | **Pix Cobrança** | Geração de cobranças, QR Code, webhooks de pagamento, idempotência | ✅ |
+| M7 | **Crédito por Pagamento** | Webhook de pagamento credita automaticamente o ledger do cliente | ✅ |
+| M8 | **Pix Payout** | Solicitação, validação, execução e consulta de status de pagamentos de saída | ✅ |
+| M9 | **Débito e Falhas** | Reserva de saldo (hold), débito no ledger, tratamento de falhas (FAILED) | ✅ |
+| M10 | **Conciliação** | Painel de conciliação de transações, exportação CSV, auditoria | ✅ |
+| M11 | **Antifraude** | Monitoramento, regras customizáveis, alertas por severidade | ✅ |
+| M12 | **Suporte e Devoluções** | Ferramentas de suporte e processamento de devoluções | ✅ |
+| M13 | **Hardening** | Rate limiting, Helmet, CORS, JWT auth, proteção contra ataques comuns | ✅ |
+
+---
+
+## Stack Tecnológica
+
+### Backend
+
+| Tecnologia | Versão | Função |
+|---|---|---|
+| **Node.js** | 18+ | Runtime JavaScript |
+| **Express** | 4.x | Framework HTTP |
+| **TypeScript** | 5.x | Tipagem estática |
+| **PostgreSQL** | 15 | Banco de dados relacional |
+| **Pino** | 9.x | Logging estruturado (JSON) |
+| **bcrypt** | 2.x | Hash de senhas |
+| **jsonwebtoken** | 9.x | Autenticação JWT |
+| **helmet** | 7.x | Headers de segurança HTTP |
+| **express-rate-limit** | 7.x | Rate limiting |
+| **Jest** | 29.x | Testes unitários e integração |
+
+### Frontend (Admin, Client, Landing)
+
+| Tecnologia | Versão | Função |
+|---|---|---|
+| **React** | 18 | Biblioteca de UI |
+| **Vite** | 5.x | Build tool e dev server |
+| **TypeScript** | 5.x | Tipagem estática |
+| **TailwindCSS** | 3.x | Framework CSS utility-first |
+| **React Router** | 6.x | Roteamento SPA |
+| **Axios** | 1.x | Cliente HTTP |
+
+### Infraestrutura & Deploy
+
+| Tecnologia | Função |
+|---|---|
+| **Docker** | Containerização |
+| **Docker Compose** | Orquestração local |
+| **GitHub Actions** | CI/CD |
+| **Vercel** | Deploy de frontends |
+| **Render** | Deploy de backend e banco de dados |
+
+---
+
 ## Setup e Deploy
 
 O deploy é 100% automatizado. Qualquer push na branch `master` dispara o CI/CD no GitHub Actions, Vercel e Render.
@@ -115,6 +177,54 @@ O guia completo e detalhado para fazer o deploy da plataforma do zero está em [
 5.  **Acesse os serviços:**
     - **Painel Admin:** [http://localhost:5173](http://localhost:5173)
     - **API Backend:** [http://localhost:3000](http://localhost:3000)
+
+---
+
+## Painel Administrativo
+
+O painel admin oferece 10 telas funcionais para gestão completa da plataforma:
+
+| Tela | Funcionalidades |
+|---|---|
+| **Dashboard** | KPIs em tempo real, últimas cobranças e payouts, visão geral do sistema |
+| **Clientes** | CRUD completo, busca por nome/CPF/CNPJ, filtros por status, aprovação/rejeição de KYC |
+| **Cobranças** | Listagem com filtros, detalhes da cobrança, simulação de pagamento (dev), cancelamento |
+| **Payouts** | Listagem, aprovação e rejeição de pagamentos de saída |
+| **Ledger** | Extrato por cliente com saldo disponível, pendente e total |
+| **Antifraude** | Alertas de fraude, filtros por severidade, monitoramento |
+| **Conciliação** | Painel de conciliação, exportação CSV |
+| **Auditoria** | Log completo de ações administrativas com filtros |
+| **Health** | Status do sistema, PostgreSQL, uso de memória, uptime |
+| **Configurações** | Perfil do admin, alteração de senha, informações do sistema |
+
+---
+
+## Testes
+
+O projeto inclui testes unitários e de integração para os componentes críticos do sistema.
+
+```bash
+# Executar todos os testes do backend
+cd apps/backend
+npm test
+
+# Executar com cobertura
+npm run test:coverage
+```
+
+---
+
+## Roadmap
+
+Funcionalidades planejadas para as próximas versões:
+
+| Prioridade | Feature | Descrição |
+|---|---|---|
+| Alta | Pix Provider Real | Integração com PSP real (ex: Gerencianet, Mercado Pago) |
+| Média | Notificações | E-mail e push notifications para eventos |
+| Média | Dashboard Analytics | Gráficos e métricas avançadas |
+| Média | Multi-tenancy | Suporte a múltiplas organizações |
+| Baixa | Webhooks Outgoing | Notificação de eventos para sistemas externos |
 
 ---
 
