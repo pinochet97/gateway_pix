@@ -77,12 +77,12 @@ async function seedDemoClient(pool: any): Promise<void> {
       return;
     }
 
-    // Create demo client
+    // Create demo client (using actual table columns: name, email, cnpj, type, status, kyc_status, level)
     const clientResult = await pool.query(
-      `INSERT INTO clients (id, name, email, document, document_type, type, status, kyc_status, kyc_level, created_at, updated_at)
+      `INSERT INTO clients (id, name, company_name, email, cnpj, type, level, status, kyc_status, created_at, updated_at)
        VALUES (gen_random_uuid(), $1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW())
        RETURNING id`,
-      ['Empresa Demo', demoEmail, '12345678000190', 'CNPJ', 'PJ', 'ACTIVE', 'APPROVED', 3]
+      ['Empresa Demo', 'Empresa Demo LTDA', demoEmail, '12345678000190', 'PJ', 'N3', 'ACTIVE', 'APPROVED']
     );
 
     const clientId = clientResult.rows[0].id;
