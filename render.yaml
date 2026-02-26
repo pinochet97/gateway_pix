@@ -2,6 +2,11 @@
 # Render Blueprint - Vortex Pay Platform
 # Deploy automático via GitHub
 # ============================================
+# Frontends deployados na Vercel:
+#   - Admin:  https://vortexpay-admin.vercel.app
+#   - Portal: https://vortexpay-portal.vercel.app
+#   - Site:   https://vortexpay-site.vercel.app
+# ============================================
 
 databases:
   - name: vortexpay-db
@@ -43,74 +48,8 @@ services:
       - key: LOG_LEVEL
         value: info
       - key: RATE_LIMIT_WINDOW_MS
-        value: 900000
+        value: "900000"
       - key: RATE_LIMIT_MAX_REQUESTS
-        value: 100
+        value: "100"
       - key: CORS_ORIGIN
         sync: false
-
-  # ─── Admin Frontend ────────────────────────
-  - type: web
-    name: vortexpay-admin
-    runtime: static
-    plan: free
-    region: oregon
-    rootDir: apps/admin-frontend
-    buildCommand: npm install && npm run build
-    staticPublishPath: dist
-    headers:
-      - path: /*
-        name: Cache-Control
-        value: public, max-age=0, must-revalidate
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    envVars:
-      - key: VITE_API_URL
-        fromService:
-          type: web
-          name: vortexpay-api
-          property: host
-
-  # ─── Client Portal ─────────────────────────
-  - type: web
-    name: vortexpay-portal
-    runtime: static
-    plan: free
-    region: oregon
-    rootDir: apps/client-portal
-    buildCommand: npm install && npm run build
-    staticPublishPath: dist
-    headers:
-      - path: /*
-        name: Cache-Control
-        value: public, max-age=0, must-revalidate
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
-    envVars:
-      - key: VITE_API_URL
-        fromService:
-          type: web
-          name: vortexpay-api
-          property: host
-
-  # ─── Landing Page ──────────────────────────
-  - type: web
-    name: vortexpay-site
-    runtime: static
-    plan: free
-    region: oregon
-    rootDir: apps/landing-page
-    buildCommand: echo "Static site - no build needed"
-    staticPublishPath: .
-    headers:
-      - path: /*
-        name: Cache-Control
-        value: public, max-age=3600
-    routes:
-      - type: rewrite
-        source: /*
-        destination: /index.html
