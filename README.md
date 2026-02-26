@@ -55,7 +55,7 @@ O projeto é um monorepo gerenciado com `npm workspaces`, contendo 4 aplicaçõe
 
 - **`apps/backend`**: API REST em Node.js, Express e TypeScript.
 - **`apps/admin-frontend`**: Painel de administração em React, Vite e TailwindCSS.
-- **`apps/client-portal`**: Portal do cliente para consulta de cobranças (React).
+- **`apps/client-portal`**: Portal do cliente premium com dashboard, cobranças, payouts, extrato e configurações (React).
 - **`apps/landing-page`**: Landing page estática em HTML/CSS.
 
 ```
@@ -200,6 +200,30 @@ O painel admin oferece 10 telas funcionais para gestão completa da plataforma:
 | **Auditoria** | Log completo de ações administrativas com filtros |
 | **Health** | Status do sistema, PostgreSQL, uso de memória, uptime |
 | **Configurações** | Perfil do admin, alteração de senha, informações do sistema |
+
+---
+
+## Portal do Cliente
+
+O portal do cliente foi redesenhado com padrão fintech premium, oferecendo uma experiência superior de gestão financeira:
+
+| Tela | Funcionalidades |
+|---|---|
+| **Dashboard** | Hero header com saudação, cards de saldo (disponível/pendente/total), métricas (cobranças, payouts, taxa de conversão), cobranças recentes e atividade recente |
+| **Cobranças** | Listagem com busca e filtros por status, modal de criação de cobrança Pix, badges de status com cores, detalhes expandíveis |
+| **Payouts** | Listagem com busca e filtros, criação de payout com validação de saldo, detalhes de transação |
+| **Extrato** | Cards de saldo unificados, filtros por tipo/período, busca, exportação CSV, timeline de transações |
+| **Chaves de API** | Criação e revogação de chaves, cópia com feedback, confirmação de revogação |
+| **Webhooks** | Cadastro de endpoints com seleção de eventos, teste de webhook, exclusão com confirmação |
+| **Configurações** | Informações da empresa, limites da conta, status de verificação KYC, preferências |
+
+**Design System Premium:**
+- Gradientes indigo/violet consistentes com a identidade Vortex Pay
+- Skeleton loaders em todas as telas durante carregamento
+- Empty states inteligentes com call-to-action contextual
+- Toast notifications para feedback de ações
+- Sidebar com seções organizadas e indicador de status do sistema
+- Layout totalmente responsivo (desktop e mobile)
 
 ---
 
