@@ -39,6 +39,7 @@ export async function clientLogin(req: Request, res: Response, _next: NextFuncti
 
     sendSuccess(res, { token, client });
   } catch (err) {
+    console.error('[clientLogin] Error:', err);
     sendError(res, 500, 'INTERNAL_ERROR', 'Erro interno');
   }
 }
