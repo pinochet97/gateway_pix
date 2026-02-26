@@ -16,7 +16,7 @@ export async function clientLogin(req: Request, res: Response, _next: NextFuncti
 
     // For MVP: authenticate by email + simple key check
     const result = await pool.query(
-      'SELECT id, name, email, type, status, kyc_status, kyc_level FROM clients WHERE email = $1 AND status = $2',
+      'SELECT id, name, email, type, status, kyc_status, level FROM clients WHERE email = $1 AND status = $2',
       [email, 'ACTIVE']
     );
 
@@ -47,7 +47,7 @@ export async function clientMe(req: Request, res: Response, _next: NextFunction)
   try {
     const clientId = (req as any).clientId;
     const result = await pool.query(
-      'SELECT id, name, email, type, status, kyc_status, kyc_level FROM clients WHERE id = $1',
+      'SELECT id, name, email, type, status, kyc_status, level FROM clients WHERE id = $1',
       [clientId]
     );
     if (result.rows.length === 0) return sendError(res, 404, 'NOT_FOUND', 'Cliente não encontrado');
