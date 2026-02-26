@@ -7,10 +7,17 @@ interface ClientUser {
   email: string;
   type: string;
   kyc_status: string;
+  company_name?: string;
+  cnpj?: string;
+  cpf?: string;
+  level?: string;
+  kyc_level?: string;
+  status?: string;
 }
 
 interface AuthContextType {
   user: ClientUser | null;
+  client: ClientUser | null;
   token: string | null;
   login: (email: string, apiKey: string) => Promise<void>;
   logout: () => void;
@@ -52,7 +59,7 @@ export function ClientAuthProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, token, login, logout, isAuthenticated: !!token && !!user }}>
+    <AuthContext.Provider value={{ user, client: user, token, login, logout, isAuthenticated: !!token && !!user }}>
       {children}
     </AuthContext.Provider>
   );

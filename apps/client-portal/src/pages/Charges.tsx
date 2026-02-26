@@ -1,143 +1,461 @@
 import { useEffect, useState } from 'react';
-import { getMyCharges, createMyCharge } from '../services/api';
-import { Plus, Receipt, X } from 'lucide-react';
+import { getMyCharges, createMyCharge, getMyChargeById } from '../services/api';
+import { useToast } from '../components/Layout';
+import {
+  Receipt,
+  Plus,
+  Search,
+  Filter,
+  X,
+  CheckCircle2,
+  Clock,
+  XCircle,
+  AlertCircle,
+  Hourglass,
+  Copy,
+  Check,
+  Eye,
+  QrCode,
+  RefreshCw,
+  ChevronDown,
+} from 'lucide-react';
 
 function formatBRL(cents: number) {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(cents / 100);
 }
 
+function formatDate(dateStr: string) {
+  return new Date(dateStr).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+}
+
+const statusConfig: Record<string, { icon: any; color: string; bg: string; label: string; border: string }> = {
+  PAID: { icon: CheckCircle2, color: 'text-emerald-700', bg: 'bg-emerald-50', label: 'Pago', border: 'border-emerald-200' },
+  COMPLETED: { icon: CheckCircle2, color: 'text-emerald-700', bg: 'bg-emerald-50', label: 'Concluído', border: 'border-emerald-200' },
+  PENDING: { icon: Hourglass, color: 'text-amber-700', bg: 'bg-amber-50', label: 'Pendente', border: 'border-amber-200' },
+  CREATED: { icon: Clock, color: 'text-blue-700', bg: 'bg-blue-50', label: 'Criada', border: 'border-blue-200' },
+  PROCESSING: { icon: Clock, color: 'text-blue-700', bg: 'bg-blue-50', label: 'Processando', border: 'border-blue-200' },
+  EXPIRED: { icon: XCircle, color: 'text-slate-600', bg: 'bg-slate-50', label: 'Expirada', border: 'border-slate-200' },
+  CANCELLED: { icon: XCircle, color: 'text-red-700', bg: 'bg-red-50', label: 'Cancelada', border: 'border-red-200' },
+  FAILED: { icon: AlertCircle, color: 'text-red-700', bg: 'bg-red-50', label: 'Falhou', border: 'border-red-200' },
+};
+
+function SkeletonTable() {
+  return (
+    <div className="divide-y divide-slate-50">
+      {[1, 2, 3, 4, 5].map((i) => (
+        <div key={i} className="flex items-center gap-4 px-6 py-5">
+          <div className="skeleton w-10 h-10 rounded-xl flex-shrink-0" />
+          <div className="flex-1">
+            <div className="skeleton h-4 w-48 mb-2" />
+            <div className="skeleton h-3 w-32" />
+          </div>
+          <div className="skeleton h-6 w-20 rounded-full" />
+          <div className="skeleton h-5 w-24" />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function Charges() {
   const [charges, setCharges] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
-  const [showModal, setShowModal] = useState(false);
-  const [form, setForm] = useState({ amount: '', description: '' });
+  const [refreshing, setRefreshing] = useState(false);
+  const [showCreate, setShowCreate] = useState(false);
+  const [showDetail, setShowDetail] = useState<any>(null);
   const [creating, setCreating] = useState(false);
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [showFilters, setShowFilters] = useState(false);
+  const [copiedId, setCopiedId] = useState<string | null>(null);
+  const { addToast } = useToast();
 
-  const load = () => {
-    setLoading(true);
-    getMyCharges({ limit: 50 })
-      .then((r) => setCharges(Array.isArray(r.data.data) ? r.data.data : []))
-      .catch(() => setCharges([]))
-      .finally(() => setLoading(false));
+  const [form, setForm] = useState({ amount: '', description: '' });
+
+  const load = async (showRefresh = false) => {
+    if (showRefresh) setRefreshing(true);
+    else setLoading(true);
+    try {
+      const res = await getMyCharges({ limit: 100 });
+      setCharges(Array.isArray(res.data.data) ? res.data.data : []);
+    } catch {
+      setCharges([]);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   };
 
   useEffect(() => { load(); }, []);
 
   const handleCreate = async () => {
+    const amountCents = Math.round(parseFloat(form.amount.replace(',', '.')) * 100);
+    if (!amountCents || amountCents <= 0) {
+      addToast('error', 'Informe um valor válido');
+      return;
+    }
+    if (!form.description.trim()) {
+      addToast('error', 'Informe uma descrição');
+      return;
+    }
     setCreating(true);
     try {
       await createMyCharge({
-        amount: Math.round(parseFloat(form.amount) * 100),
+        amount: amountCents,
         description: form.description,
-        idempotency_key: `portal-${Date.now()}-${Math.random().toString(36).slice(2)}`,
+        idempotency_key: `charge-${Date.now()}-${Math.random().toString(36).slice(2)}`,
       });
-      setShowModal(false);
+      addToast('success', 'Cobrança criada com sucesso!');
+      setShowCreate(false);
       setForm({ amount: '', description: '' });
-      load();
+      load(true);
     } catch (err: any) {
-      alert(err.response?.data?.error?.message || 'Erro ao criar cobrança');
+      addToast('error', err.response?.data?.error?.message || 'Erro ao criar cobrança');
     } finally {
       setCreating(false);
     }
   };
 
-  const statusColor: Record<string, string> = {
-    CREATED: 'bg-blue-100 text-blue-700',
-    PAID: 'bg-indigo-100 text-emerald-700',
-    EXPIRED: 'bg-gray-100 text-gray-600',
-    CANCELLED: 'bg-red-100 text-red-700',
+  const viewDetail = async (charge: any) => {
+    try {
+      const res = await getMyChargeById(charge.id);
+      setShowDetail(res.data.data || charge);
+    } catch {
+      setShowDetail(charge);
+    }
   };
+
+  const copyToClipboard = (text: string, id: string) => {
+    navigator.clipboard.writeText(text);
+    setCopiedId(id);
+    addToast('success', 'Copiado!');
+    setTimeout(() => setCopiedId(null), 2000);
+  };
+
+  const filtered = charges.filter((c) => {
+    const matchSearch = !search ||
+      (c.description || '').toLowerCase().includes(search.toLowerCase()) ||
+      (c.id || '').toLowerCase().includes(search.toLowerCase());
+    const matchStatus = statusFilter === 'ALL' || c.status === statusFilter;
+    return matchSearch && matchStatus;
+  });
+
+  const statusCounts = charges.reduce((acc: any, c: any) => {
+    acc[c.status] = (acc[c.status] || 0) + 1;
+    return acc;
+  }, {});
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-gray-900">Cobranças Pix</h2>
-        <button
-          onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition-colors text-sm font-medium"
-        >
-          <Plus className="w-4 h-4" /> Nova Cobrança
-        </button>
+      {/* Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in-up">
+        <div>
+          <h2 className="text-2xl font-extrabold text-slate-900">Cobranças</h2>
+          <p className="text-sm text-slate-400 mt-1">Gerencie e acompanhe todas as suas cobranças Pix</p>
+        </div>
+        <div className="flex gap-3">
+          <button
+            onClick={() => load(true)}
+            disabled={refreshing}
+            className="btn-secondary flex items-center gap-2 text-sm !px-4 !py-2.5"
+          >
+            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
+            Atualizar
+          </button>
+          <button
+            onClick={() => setShowCreate(true)}
+            className="btn-primary flex items-center gap-2 text-sm"
+          >
+            <Plus className="w-4 h-4" />
+            Nova Cobrança
+          </button>
+        </div>
+      </div>
+
+      {/* Search & Filters */}
+      <div className="flex flex-col sm:flex-row gap-3 animate-fade-in-up stagger-1" style={{ opacity: 0 }}>
+        <div className="relative flex-1">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
+          <input
+            type="text"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            placeholder="Buscar por descrição ou ID..."
+            className="input-premium !pl-11"
+          />
+        </div>
+        <div className="relative">
+          <button
+            onClick={() => setShowFilters(!showFilters)}
+            className={`btn-secondary flex items-center gap-2 text-sm !px-4 !py-3 ${statusFilter !== 'ALL' ? '!border-indigo-300 !bg-indigo-50 !text-indigo-600' : ''}`}
+          >
+            <Filter className="w-4 h-4" />
+            {statusFilter === 'ALL' ? 'Filtrar' : statusConfig[statusFilter]?.label}
+            <ChevronDown className="w-3.5 h-3.5" />
+          </button>
+          {showFilters && (
+            <>
+              <div className="fixed inset-0 z-10" onClick={() => setShowFilters(false)} />
+              <div className="absolute right-0 top-full mt-2 w-48 bg-white rounded-xl border border-slate-200 shadow-xl z-20 py-2 animate-slide-down">
+                <button
+                  onClick={() => { setStatusFilter('ALL'); setShowFilters(false); }}
+                  className={`w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 transition-colors ${statusFilter === 'ALL' ? 'font-semibold text-indigo-600' : 'text-slate-700'}`}
+                >
+                  Todos ({charges.length})
+                </button>
+                {Object.entries(statusConfig).map(([key, cfg]) => {
+                  const count = statusCounts[key] || 0;
+                  if (count === 0) return null;
+                  return (
+                    <button
+                      key={key}
+                      onClick={() => { setStatusFilter(key); setShowFilters(false); }}
+                      className={`w-full text-left px-4 py-2.5 text-sm hover:bg-slate-50 transition-colors flex items-center justify-between ${statusFilter === key ? 'font-semibold text-indigo-600' : 'text-slate-700'}`}
+                    >
+                      <span className="flex items-center gap-2">
+                        <span className={`w-2 h-2 rounded-full ${cfg.bg} ${cfg.border} border`} />
+                        {cfg.label}
+                      </span>
+                      <span className="text-xs text-slate-400">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            </>
+          )}
+        </div>
       </div>
 
       {/* Table */}
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div className="glass-card overflow-hidden animate-fade-in-up stagger-2" style={{ opacity: 0 }}>
         {loading ? (
-          <div className="flex items-center justify-center h-40"><div className="animate-spin w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full" /></div>
-        ) : charges.length === 0 ? (
-          <div className="flex flex-col items-center justify-center h-40 text-gray-400">
-            <Receipt className="w-10 h-10 mb-2" />
-            <p>Nenhuma cobrança criada</p>
+          <SkeletonTable />
+        ) : filtered.length === 0 ? (
+          <div className="empty-state py-16">
+            <div className="empty-state-icon">
+              <Receipt className="w-7 h-7 text-indigo-400" />
+            </div>
+            {charges.length === 0 ? (
+              <>
+                <p className="text-base font-bold text-slate-800 mb-1">Crie sua primeira cobrança</p>
+                <p className="text-sm text-slate-400 mb-5 max-w-sm">
+                  Cobranças Pix são a forma mais rápida de receber pagamentos. Crie uma cobrança e compartilhe o QR Code com seu cliente.
+                </p>
+                <button onClick={() => setShowCreate(true)} className="btn-primary flex items-center gap-2 text-sm">
+                  <Plus className="w-4 h-4" /> Criar Cobrança
+                </button>
+              </>
+            ) : (
+              <>
+                <p className="text-base font-bold text-slate-800 mb-1">Nenhum resultado encontrado</p>
+                <p className="text-sm text-slate-400 mb-4">Tente ajustar os filtros ou termos de busca</p>
+                <button onClick={() => { setSearch(''); setStatusFilter('ALL'); }} className="btn-secondary text-sm">
+                  Limpar filtros
+                </button>
+              </>
+            )}
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead className="bg-gray-50 border-b border-gray-200">
-                <tr>
-                  <th className="text-left px-6 py-3 font-medium text-gray-500">Descrição</th>
-                  <th className="text-left px-6 py-3 font-medium text-gray-500">Valor</th>
-                  <th className="text-left px-6 py-3 font-medium text-gray-500">Status</th>
-                  <th className="text-left px-6 py-3 font-medium text-gray-500">Criada em</th>
-                  <th className="text-left px-6 py-3 font-medium text-gray-500">Paga em</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-gray-100">
-                {charges.map((c: any) => (
-                  <tr key={c.id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 text-gray-900">{c.description || '-'}</td>
-                    <td className="px-6 py-4 font-semibold text-gray-900">{formatBRL(c.amount)}</td>
-                    <td className="px-6 py-4">
-                      <span className={`px-2.5 py-1 rounded-full text-xs font-medium ${statusColor[c.status] || 'bg-gray-100 text-gray-600'}`}>
-                        {c.status}
+          <>
+            <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3.5 bg-slate-50/80 border-b border-slate-100">
+              <div className="col-span-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Descrição</div>
+              <div className="col-span-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Valor</div>
+              <div className="col-span-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Status</div>
+              <div className="col-span-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Data</div>
+              <div className="col-span-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-right">Ações</div>
+            </div>
+            <div className="divide-y divide-slate-50">
+              {filtered.map((c: any) => {
+                const st = statusConfig[c.status] || statusConfig.PENDING;
+                const StIcon = st.icon;
+                return (
+                  <div key={c.id} className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 px-6 py-4 hover:bg-slate-50/50 transition-colors items-center">
+                    <div className="col-span-4 flex items-center gap-3">
+                      <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${st.bg}`}>
+                        <StIcon className={`w-4 h-4 ${st.color}`} />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-slate-800 truncate">{c.description || 'Cobrança Pix'}</p>
+                        <p className="text-[11px] text-slate-400 font-mono truncate">#{c.id?.slice(-8)}</p>
+                      </div>
+                    </div>
+                    <div className="col-span-2">
+                      <p className="text-sm font-bold text-slate-900">{formatBRL(c.amount)}</p>
+                    </div>
+                    <div className="col-span-2">
+                      <span className={`badge ${st.bg} ${st.color} border ${st.border}`}>
+                        <StIcon className="w-3 h-3" />
+                        {st.label}
                       </span>
-                    </td>
-                    <td className="px-6 py-4 text-gray-500">{new Date(c.created_at).toLocaleString('pt-BR')}</td>
-                    <td className="px-6 py-4 text-gray-500">{c.paid_at ? new Date(c.paid_at).toLocaleString('pt-BR') : '-'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                    </div>
+                    <div className="col-span-2">
+                      <p className="text-sm text-slate-500">{formatDate(c.created_at)}</p>
+                    </div>
+                    <div className="col-span-2 flex items-center justify-end gap-2">
+                      <button
+                        onClick={() => viewDetail(c)}
+                        className="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                        title="Ver detalhes"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </button>
+                      <button
+                        onClick={() => copyToClipboard(c.id, c.id)}
+                        className="p-2 rounded-lg text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                        title="Copiar ID"
+                      >
+                        {copiedId === c.id ? <Check className="w-4 h-4 text-emerald-500" /> : <Copy className="w-4 h-4" />}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div className="px-6 py-3.5 border-t border-slate-100 bg-slate-50/50">
+              <p className="text-xs text-slate-400">
+                Mostrando {filtered.length} de {charges.length} cobranças
+              </p>
+            </div>
+          </>
         )}
       </div>
 
-      {/* Modal */}
-      {showModal && (
-        <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl w-full max-w-md p-6">
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-lg font-bold text-gray-900">Nova Cobrança Pix</h3>
-              <button onClick={() => setShowModal(false)}><X className="w-5 h-5 text-gray-400" /></button>
-            </div>
-            <div className="space-y-4">
+      {/* Create Modal */}
+      {showCreate && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 modal-overlay">
+          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl modal-content">
+            <div className="flex items-center justify-between p-6 border-b border-slate-100">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Valor (R$)</label>
+                <h3 className="text-lg font-bold text-slate-900">Nova Cobrança Pix</h3>
+                <p className="text-xs text-slate-400 mt-0.5">Crie uma cobrança para receber pagamento</p>
+              </div>
+              <button onClick={() => setShowCreate(false)} className="p-2 rounded-xl hover:bg-slate-100 transition-colors">
+                <X className="w-5 h-5 text-slate-400" />
+              </button>
+            </div>
+            <div className="p-6 space-y-5">
+              <div>
+                <label className="block text-[12px] font-bold text-slate-600 mb-2 uppercase tracking-wider">Valor (R$)</label>
                 <input
-                  type="number"
-                  step="0.01"
-                  min="0.01"
+                  type="text"
                   value={form.amount}
-                  onChange={(e) => setForm({ ...form, amount: e.target.value })}
-                  placeholder="100.00"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                  onChange={(e) => {
+                    const v = e.target.value.replace(/[^0-9,\.]/g, '');
+                    setForm({ ...form, amount: v });
+                  }}
+                  placeholder="0,00"
+                  className="input-premium text-2xl font-bold text-center"
+                  autoFocus
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">Descrição</label>
+                <label className="block text-[12px] font-bold text-slate-600 mb-2 uppercase tracking-wider">Descrição</label>
                 <input
                   type="text"
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
-                  placeholder="Pagamento de serviço"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
+                  placeholder="Ex: Pagamento de serviço, Mensalidade..."
+                  className="input-premium"
                 />
               </div>
+              <div className="info-card">
+                <div className="flex items-center gap-2">
+                  <QrCode className="w-4 h-4 text-indigo-500" />
+                  <p className="text-xs font-semibold text-indigo-700">QR Code Pix</p>
+                </div>
+                <p className="text-[11px] text-indigo-600/70 mt-1">
+                  Um QR Code será gerado automaticamente para esta cobrança.
+                </p>
+              </div>
+            </div>
+            <div className="p-6 border-t border-slate-100 flex gap-3">
+              <button onClick={() => setShowCreate(false)} className="btn-secondary flex-1">
+                Cancelar
+              </button>
               <button
                 onClick={handleCreate}
-                disabled={creating || !form.amount}
-                className="w-full py-3 bg-indigo-500 text-white font-medium rounded-lg hover:bg-indigo-600 disabled:opacity-50 transition-colors"
+                disabled={creating}
+                className="btn-primary flex-1 flex items-center justify-center gap-2"
               >
-                {creating ? 'Criando...' : 'Criar Cobrança'}
+                {creating ? (
+                  <>
+                    <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    Criando...
+                  </>
+                ) : (
+                  <>
+                    <Plus className="w-4 h-4" />
+                    Criar Cobrança
+                  </>
+                )}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Detail Modal */}
+      {showDetail && (
+        <div className="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 modal-overlay" onClick={() => setShowDetail(null)}>
+          <div className="bg-white rounded-2xl w-full max-w-md shadow-2xl modal-content" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between p-6 border-b border-slate-100">
+              <h3 className="text-lg font-bold text-slate-900">Detalhes da Cobrança</h3>
+              <button onClick={() => setShowDetail(null)} className="p-2 rounded-xl hover:bg-slate-100 transition-colors">
+                <X className="w-5 h-5 text-slate-400" />
+              </button>
+            </div>
+            <div className="p-6 space-y-5">
+              <div className="text-center py-4">
+                <p className="text-3xl font-extrabold text-slate-900">{formatBRL(showDetail.amount)}</p>
+                <div className="mt-3">
+                  {(() => {
+                    const st = statusConfig[showDetail.status] || statusConfig.PENDING;
+                    const StIcon = st.icon;
+                    return (
+                      <span className={`badge ${st.bg} ${st.color} border ${st.border} text-sm`}>
+                        <StIcon className="w-3.5 h-3.5" />
+                        {st.label}
+                      </span>
+                    );
+                  })()}
+                </div>
+              </div>
+              <div className="space-y-3">
+                {[
+                  { label: 'Descrição', value: showDetail.description || 'Cobrança Pix' },
+                  { label: 'ID', value: showDetail.id, mono: true },
+                  { label: 'Criada em', value: formatDate(showDetail.created_at) },
+                  ...(showDetail.paid_at ? [{ label: 'Paga em', value: formatDate(showDetail.paid_at) }] : []),
+                  ...(showDetail.expires_at ? [{ label: 'Expira em', value: formatDate(showDetail.expires_at) }] : []),
+                ].map((item, i) => (
+                  <div key={i} className="flex items-center justify-between py-2 border-b border-slate-50 last:border-0">
+                    <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">{item.label}</span>
+                    <span className={`text-sm text-slate-800 ${(item as any).mono ? 'font-mono text-xs' : 'font-medium'}`}>
+                      {item.value}
+                    </span>
+                  </div>
+                ))}
+              </div>
+              {showDetail.qr_code && (
+                <div className="bg-slate-50 rounded-xl p-6 text-center">
+                  <QrCode className="w-12 h-12 text-slate-300 mx-auto mb-2" />
+                  <p className="text-xs text-slate-400">QR Code disponível</p>
+                  <button
+                    onClick={() => copyToClipboard(showDetail.qr_code || showDetail.pix_copy_paste || '', 'qr')}
+                    className="mt-2 text-xs font-semibold text-indigo-500 hover:text-indigo-600"
+                  >
+                    Copiar código Pix
+                  </button>
+                </div>
+              )}
+            </div>
+            <div className="p-6 border-t border-slate-100">
+              <button
+                onClick={() => copyToClipboard(showDetail.id, 'detail-id')}
+                className="btn-secondary w-full flex items-center justify-center gap-2"
+              >
+                <Copy className="w-4 h-4" />
+                Copiar ID da Cobrança
               </button>
             </div>
           </div>
