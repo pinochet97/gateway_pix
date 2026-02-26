@@ -4,7 +4,8 @@ import { clientsApi, chargesApi, payoutsApi, formatBRL, formatDate } from '../se
 import {
   ArrowDownToLine, ArrowUpFromLine, Users,
   CheckCircle2, Clock, XCircle, AlertTriangle,
-  Wallet, ChevronRight, RefreshCw,
+  Wallet, ChevronRight, RefreshCw, TrendingUp,
+  Zap,
 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 
@@ -28,19 +29,19 @@ interface Payout {
 }
 
 function StatusBadge({ status }: { status: string }) {
-  const config: Record<string, { bg: string; text: string; icon: React.ReactNode }> = {
-    PAID: { bg: 'bg-emerald-50 dark:bg-emerald-500/10', text: 'text-emerald-700 dark:text-emerald-400', icon: <CheckCircle2 className="w-3 h-3" /> },
-    CREATED: { bg: 'bg-amber-50 dark:bg-amber-500/10', text: 'text-amber-700 dark:text-amber-400', icon: <Clock className="w-3 h-3" /> },
-    PENDING: { bg: 'bg-amber-50 dark:bg-amber-500/10', text: 'text-amber-700 dark:text-amber-400', icon: <Clock className="w-3 h-3" /> },
-    PROCESSING: { bg: 'bg-blue-50 dark:bg-blue-500/10', text: 'text-blue-700 dark:text-blue-400', icon: <Clock className="w-3 h-3" /> },
-    COMPLETED: { bg: 'bg-emerald-50 dark:bg-emerald-500/10', text: 'text-emerald-700 dark:text-emerald-400', icon: <CheckCircle2 className="w-3 h-3" /> },
-    SUCCESS: { bg: 'bg-emerald-50 dark:bg-emerald-500/10', text: 'text-emerald-700 dark:text-emerald-400', icon: <CheckCircle2 className="w-3 h-3" /> },
-    FAILED: { bg: 'bg-red-50 dark:bg-red-500/10', text: 'text-red-700 dark:text-red-400', icon: <XCircle className="w-3 h-3" /> },
-    EXPIRED: { bg: 'bg-slate-100 dark:bg-slate-500/10', text: 'text-slate-600 dark:text-slate-400', icon: <AlertTriangle className="w-3 h-3" /> },
+  const config: Record<string, { className: string; icon: React.ReactNode }> = {
+    PAID: { className: 'badge-success', icon: <CheckCircle2 className="w-3 h-3" /> },
+    CREATED: { className: 'badge-warning', icon: <Clock className="w-3 h-3" /> },
+    PENDING: { className: 'badge-warning', icon: <Clock className="w-3 h-3" /> },
+    PROCESSING: { className: 'badge-info', icon: <Clock className="w-3 h-3" /> },
+    COMPLETED: { className: 'badge-success', icon: <CheckCircle2 className="w-3 h-3" /> },
+    SUCCESS: { className: 'badge-success', icon: <CheckCircle2 className="w-3 h-3" /> },
+    FAILED: { className: 'badge-danger', icon: <XCircle className="w-3 h-3" /> },
+    EXPIRED: { className: 'badge-neutral', icon: <AlertTriangle className="w-3 h-3" /> },
   };
   const c = config[status] || config.CREATED;
   return (
-    <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-medium ${c.bg} ${c.text}`}>
+    <span className={`badge ${c.className}`}>
       {c.icon}
       {status}
     </span>
@@ -52,12 +53,9 @@ export function Dashboard() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({
-    totalClients: 0,
-    activeClients: 0,
-    totalCharges: 0,
-    chargesAmount: 0,
-    totalPayouts: 0,
-    payoutsAmount: 0,
+    totalClients: 0, activeClients: 0,
+    totalCharges: 0, chargesAmount: 0,
+    totalPayouts: 0, payoutsAmount: 0,
   });
   const [recentCharges, setRecentCharges] = useState<Charge[]>([]);
   const [recentPayouts, setRecentPayouts] = useState<Payout[]>([]);
@@ -70,12 +68,9 @@ export function Dashboard() {
         chargesApi.list({ perPage: 5 }).catch(() => ({ data: { data: { total: 0, charges: [] } } })),
         payoutsApi.list({ perPage: 5 }).catch(() => ({ data: { data: { total: 0, payouts: [] } } })),
       ]);
-
       const activeRes = await clientsApi.list({ perPage: 1, status: 'ACTIVE' }).catch(() => ({ data: { data: { total: 0 } } }));
-
       const charges = chargesRes.data.data.charges || [];
       const payouts = payoutsRes.data.data.payouts || [];
-
       setStats({
         totalClients: clientsRes.data.data.total || 0,
         activeClients: activeRes.data.data.total || 0,
@@ -84,7 +79,6 @@ export function Dashboard() {
         totalPayouts: payoutsRes.data.data.total || 0,
         payoutsAmount: payouts.reduce((sum: number, p: Payout) => sum + (p.status === 'SUCCESS' ? p.amount : 0), 0),
       });
-
       setRecentCharges(charges);
       setRecentPayouts(payouts);
     } catch { /* ignore */ }
@@ -99,99 +93,142 @@ export function Dashboard() {
   const kpis = [
     {
       label: 'Clientes ativos',
-      value: loading ? '—' : stats.activeClients.toString(),
+      value: loading ? '...' : stats.activeClients.toString(),
       sub: `${stats.totalClients} total`,
       icon: Users,
-      color: 'text-indigo-600 dark:text-indigo-400',
-      bg: 'bg-indigo-50 dark:bg-indigo-500/10',
+      gradient: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)',
+      shadowColor: 'rgba(99, 102, 241, 0.3)',
     },
     {
       label: 'Volume cobranças',
-      value: loading ? '—' : formatBRL(stats.chargesAmount),
+      value: loading ? '...' : formatBRL(stats.chargesAmount),
       sub: `${stats.totalCharges} cobranças`,
       icon: ArrowDownToLine,
-      color: 'text-emerald-600 dark:text-emerald-400',
-      bg: 'bg-emerald-50 dark:bg-emerald-500/10',
+      gradient: 'linear-gradient(135deg, #10b981 0%, #34d399 100%)',
+      shadowColor: 'rgba(16, 185, 129, 0.3)',
     },
     {
       label: 'Volume payouts',
-      value: loading ? '—' : formatBRL(stats.payoutsAmount),
+      value: loading ? '...' : formatBRL(stats.payoutsAmount),
       sub: `${stats.totalPayouts} payouts`,
       icon: ArrowUpFromLine,
-      color: 'text-amber-600 dark:text-amber-400',
-      bg: 'bg-amber-50 dark:bg-amber-500/10',
+      gradient: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)',
+      shadowColor: 'rgba(245, 158, 11, 0.3)',
     },
     {
       label: 'Volume total',
-      value: loading ? '—' : formatBRL(stats.chargesAmount + stats.payoutsAmount),
+      value: loading ? '...' : formatBRL(stats.chargesAmount + stats.payoutsAmount),
       sub: 'processado',
       icon: Wallet,
-      color: 'text-violet-600 dark:text-violet-400',
-      bg: 'bg-violet-50 dark:bg-violet-500/10',
+      gradient: 'linear-gradient(135deg, #e11d48 0%, #fb7185 100%)',
+      shadowColor: 'rgba(225, 29, 72, 0.3)',
     },
   ];
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-            {greeting}, {user?.name?.split(' ')[0] || 'Administrador'}
-          </h1>
-          <p className="text-[13px] text-slate-500 mt-0.5">Visão geral da plataforma Vortex Pay.</p>
+    <div className="space-y-6 page-enter">
+      {/* Hero Header */}
+      <div className="rounded-2xl p-6 relative overflow-hidden"
+        style={{ background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 50%, #4338ca 100%)' }}
+      >
+        {/* Decorative elements */}
+        <div className="absolute top-0 right-0 w-64 h-64 opacity-10 pointer-events-none"
+          style={{ background: 'radial-gradient(circle, #818cf8 0%, transparent 70%)' }}
+        />
+        <div className="absolute bottom-0 left-1/3 w-48 h-48 opacity-10 pointer-events-none"
+          style={{ background: 'radial-gradient(circle, #a78bfa 0%, transparent 70%)' }}
+        />
+
+        <div className="flex items-center justify-between relative z-10">
+          <div>
+            <div className="flex items-center gap-2 mb-1">
+              <Zap className="w-5 h-5 text-indigo-300" />
+              <span className="text-indigo-300 text-[12px] font-semibold tracking-wider uppercase">Vortex Pay Admin</span>
+            </div>
+            <h1 className="text-2xl font-bold text-white tracking-tight">
+              {greeting}, {user?.name?.split(' ')[0] || 'Administrador'}
+            </h1>
+            <p className="text-indigo-300 text-[14px] mt-1">Visão geral da plataforma em tempo real.</p>
+          </div>
+          <button
+            onClick={fetchDashboard}
+            className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-semibold text-white bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl transition-all duration-300 backdrop-blur-sm"
+          >
+            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} /> Atualizar
+          </button>
         </div>
-        <button
-          onClick={fetchDashboard}
-          className="flex items-center gap-1.5 px-3 py-2 text-[12px] font-medium text-slate-600 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 rounded-lg transition-all"
-        >
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} /> Atualizar
-        </button>
       </div>
 
-      {/* KPI Cards */}
+      {/* KPI Cards - Gradient */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {kpis.map((kpi) => (
-          <div key={kpi.label} className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-4">
-            <div className="flex items-center justify-between mb-3">
-              <span className="text-[12px] font-medium text-slate-500 dark:text-slate-400">{kpi.label}</span>
-              <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${kpi.bg}`}>
-                <kpi.icon className={`w-4 h-4 ${kpi.color}`} />
+        {kpis.map((kpi, index) => (
+          <div
+            key={kpi.label}
+            className="gradient-card animate-fade-in-up"
+            style={{
+              background: kpi.gradient,
+              boxShadow: `0 8px 32px ${kpi.shadowColor}`,
+              animationDelay: `${index * 0.1}s`,
+              opacity: 0,
+            }}
+          >
+            <div className="flex items-center justify-between mb-4 relative z-10">
+              <span className="text-[12px] font-semibold text-white/80 uppercase tracking-wider">{kpi.label}</span>
+              <div className="w-10 h-10 rounded-xl flex items-center justify-center bg-white/20 backdrop-blur-sm">
+                <kpi.icon className="w-5 h-5 text-white" />
               </div>
             </div>
-            <div className="text-[22px] font-bold text-slate-900 dark:text-white tracking-tight">
-              {loading ? (
-                <div className="h-7 w-24 bg-slate-100 dark:bg-slate-800 animate-pulse rounded" />
-              ) : kpi.value}
+            <div className="relative z-10">
+              <div className="text-[28px] font-extrabold text-white tracking-tight counter-value">
+                {loading ? (
+                  <div className="h-8 w-28 rounded-lg skeleton" style={{ background: 'rgba(255,255,255,0.2)' }} />
+                ) : kpi.value}
+              </div>
+              <div className="flex items-center gap-1.5 mt-1">
+                <TrendingUp className="w-3 h-3 text-white/70" />
+                <p className="text-[12px] text-white/70 font-medium">{kpi.sub}</p>
+              </div>
             </div>
-            <p className="text-[11px] text-slate-400 mt-1">{kpi.sub}</p>
           </div>
         ))}
       </div>
 
       {/* Tables */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Recent Charges */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white">Cobranças recentes</h2>
-            <button onClick={() => navigate('/charges')} className="text-[12px] text-indigo-600 dark:text-indigo-400 font-medium hover:underline flex items-center gap-0.5">
-              Ver todas <ChevronRight className="w-3 h-3" />
+        <div className="glass-card overflow-hidden animate-fade-in-up" style={{ animationDelay: '0.3s', opacity: 0 }}>
+          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center"
+                style={{ background: 'linear-gradient(135deg, #10b981 0%, #34d399 100%)' }}
+              >
+                <ArrowDownToLine className="w-4 h-4 text-white" />
+              </div>
+              <h2 className="text-[15px] font-bold text-slate-900">Cobranças recentes</h2>
+            </div>
+            <button onClick={() => navigate('/charges')} className="text-[12px] font-semibold flex items-center gap-1 px-3 py-1.5 rounded-lg transition-all duration-200 hover:bg-indigo-50"
+              style={{ color: '#6366f1' }}
+            >
+              Ver todas <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
           {recentCharges.length > 0 ? (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {recentCharges.slice(0, 5).map((charge) => (
-                <div key={charge.id} className="flex items-center justify-between px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+            <div className="divide-y divide-slate-50">
+              {recentCharges.slice(0, 5).map((charge, i) => (
+                <div key={charge.id}
+                  className="flex items-center justify-between px-5 py-3.5 hover:bg-indigo-50/30 transition-all duration-200 cursor-pointer animate-fade-in-left"
+                  style={{ animationDelay: `${0.4 + i * 0.05}s`, opacity: 0 }}
+                  onClick={() => navigate('/charges')}
+                >
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-medium text-slate-800 dark:text-slate-200 truncate">
+                    <p className="text-[13px] font-semibold text-slate-800 truncate">
                       {charge.description || `Cobrança ${charge.id.slice(0, 8)}`}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-0.5">{formatDate(charge.created_at || charge.createdAt || '')}</p>
                   </div>
                   <div className="flex items-center gap-3 ml-3">
                     <StatusBadge status={charge.status} />
-                    <span className="text-[13px] font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                    <span className="text-[14px] font-bold text-slate-900 whitespace-nowrap tabular-nums">
                       {formatBRL(charge.amount)}
                     </span>
                   </div>
@@ -199,10 +236,18 @@ export function Dashboard() {
               ))}
             </div>
           ) : (
-            <div className="px-4 py-12 text-center">
-              <ArrowDownToLine className="w-8 h-8 text-slate-200 dark:text-slate-700 mx-auto mb-2" />
-              <p className="text-[13px] font-medium text-slate-500">Nenhuma cobrança registrada</p>
-              <button onClick={() => navigate('/charges')} className="text-[12px] text-indigo-600 font-medium mt-1.5 hover:underline">
+            <div className="px-5 py-14 text-center">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3"
+                style={{ background: 'linear-gradient(135deg, #eef2ff 0%, #e0e7ff 100%)' }}
+              >
+                <ArrowDownToLine className="w-6 h-6 text-indigo-400" />
+              </div>
+              <p className="text-[14px] font-semibold text-slate-700">Nenhuma cobrança registrada</p>
+              <p className="text-[12px] text-slate-400 mt-1">As cobranças aparecerão aqui quando forem criadas.</p>
+              <button onClick={() => navigate('/charges')}
+                className="mt-3 px-4 py-2 text-[12px] font-semibold text-white rounded-lg transition-all duration-200"
+                style={{ background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)' }}
+              >
                 Criar primeira cobrança
               </button>
             </div>
@@ -210,26 +255,39 @@ export function Dashboard() {
         </div>
 
         {/* Recent Payouts */}
-        <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 dark:border-slate-800">
-            <h2 className="text-[14px] font-semibold text-slate-900 dark:text-white">Payouts recentes</h2>
-            <button onClick={() => navigate('/payouts')} className="text-[12px] text-indigo-600 dark:text-indigo-400 font-medium hover:underline flex items-center gap-0.5">
-              Ver todos <ChevronRight className="w-3 h-3" />
+        <div className="glass-card overflow-hidden animate-fade-in-up" style={{ animationDelay: '0.35s', opacity: 0 }}>
+          <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+            <div className="flex items-center gap-2.5">
+              <div className="w-8 h-8 rounded-lg flex items-center justify-center"
+                style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)' }}
+              >
+                <ArrowUpFromLine className="w-4 h-4 text-white" />
+              </div>
+              <h2 className="text-[15px] font-bold text-slate-900">Payouts recentes</h2>
+            </div>
+            <button onClick={() => navigate('/payouts')} className="text-[12px] font-semibold flex items-center gap-1 px-3 py-1.5 rounded-lg transition-all duration-200 hover:bg-indigo-50"
+              style={{ color: '#6366f1' }}
+            >
+              Ver todos <ChevronRight className="w-3.5 h-3.5" />
             </button>
           </div>
           {recentPayouts.length > 0 ? (
-            <div className="divide-y divide-slate-100 dark:divide-slate-800">
-              {recentPayouts.slice(0, 5).map((payout) => (
-                <div key={payout.id} className="flex items-center justify-between px-4 py-3 hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">
+            <div className="divide-y divide-slate-50">
+              {recentPayouts.slice(0, 5).map((payout, i) => (
+                <div key={payout.id}
+                  className="flex items-center justify-between px-5 py-3.5 hover:bg-indigo-50/30 transition-all duration-200 cursor-pointer animate-fade-in-left"
+                  style={{ animationDelay: `${0.4 + i * 0.05}s`, opacity: 0 }}
+                  onClick={() => navigate('/payouts')}
+                >
                   <div className="flex-1 min-w-0">
-                    <p className="text-[13px] font-medium text-slate-800 dark:text-slate-200 truncate">
+                    <p className="text-[13px] font-semibold text-slate-800 truncate">
                       {payout.pix_key || payout.pixKey || `Payout ${payout.id.slice(0, 8)}`}
                     </p>
                     <p className="text-[11px] text-slate-400 mt-0.5">{formatDate(payout.created_at || payout.createdAt || '')}</p>
                   </div>
                   <div className="flex items-center gap-3 ml-3">
                     <StatusBadge status={payout.status} />
-                    <span className="text-[13px] font-semibold text-slate-900 dark:text-white whitespace-nowrap">
+                    <span className="text-[14px] font-bold text-slate-900 whitespace-nowrap tabular-nums">
                       {formatBRL(payout.amount)}
                     </span>
                   </div>
@@ -237,10 +295,18 @@ export function Dashboard() {
               ))}
             </div>
           ) : (
-            <div className="px-4 py-12 text-center">
-              <ArrowUpFromLine className="w-8 h-8 text-slate-200 dark:text-slate-700 mx-auto mb-2" />
-              <p className="text-[13px] font-medium text-slate-500">Nenhum payout registrado</p>
-              <button onClick={() => navigate('/payouts')} className="text-[12px] text-indigo-600 font-medium mt-1.5 hover:underline">
+            <div className="px-5 py-14 text-center">
+              <div className="w-14 h-14 rounded-2xl flex items-center justify-center mx-auto mb-3"
+                style={{ background: 'linear-gradient(135deg, #fef9c3 0%, #fde68a 100%)' }}
+              >
+                <ArrowUpFromLine className="w-6 h-6 text-amber-500" />
+              </div>
+              <p className="text-[14px] font-semibold text-slate-700">Nenhum payout registrado</p>
+              <p className="text-[12px] text-slate-400 mt-1">Os payouts aparecerão aqui quando forem solicitados.</p>
+              <button onClick={() => navigate('/payouts')}
+                className="mt-3 px-4 py-2 text-[12px] font-semibold text-white rounded-lg transition-all duration-200"
+                style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)' }}
+              >
                 Solicitar primeiro payout
               </button>
             </div>

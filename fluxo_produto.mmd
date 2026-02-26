@@ -1,0 +1,37 @@
+graph TD
+    subgraph "Cliente Final (Pagador)"
+        A[Pessoa/Empresa pagando<br>uma cobrança Pix] --> B{Checkout de um E-commerce<br>ou Fatura de Serviço};
+    end
+
+    subgraph "Empresa Cliente da Vortex (Recebedor)"
+        direction LR
+        C[Desenvolvedor da Empresa Cliente] --> D[API da Vortex Pay];
+        E[Operador Financeiro da Empresa Cliente] --> F[Portal do Cliente];
+    end
+
+    subgraph "Vortex Pay (Plataforma)"
+        direction LR
+        G[Admin/Suporte da Vortex] --> H[Painel de Administração];
+        I[Landing Page] --> C;
+        I --> E;
+        D --> J[Backend API];
+        F --> J;
+        H --> J;
+        J --> K[Banco de Dados];
+        J --> L[PSP Real (Celcoin, etc)];
+    end
+
+    B --> D: Gera Cobrança via API;
+    D --> B: Retorna QR Code;
+    A -- Paga o QR Code no app do seu banco --> L;
+    L -- Webhook --> J: Confirma Pagamento;
+    J -- Webhook --> C: Notifica a Empresa Cliente;
+    J --> F: Atualiza dados no Portal do Cliente;
+    J --> H: Atualiza dados no Painel Admin;
+
+    classDef pagador fill:#FFF5E5,stroke:#FF9F1C,stroke-width:2px;
+    classDef cliente fill:#E6F4FF,stroke:#007BFF,stroke-width:2px;
+    classDef vortex fill:#E8F5E9,stroke:#28A745,stroke-width:2px;
+    class A,B pagador;
+    class C,E cliente;
+    class G,I vortex;
