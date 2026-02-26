@@ -2,16 +2,26 @@ import { Pool, PoolConfig } from 'pg';
 import { env } from './env';
 import { logger } from './logger';
 
-const poolConfig: PoolConfig = {
-  host: env.dbHost,
-  port: env.dbPort,
-  database: env.dbName,
-  user: env.dbUser,
-  password: env.dbPassword,
-  max: 20,
-  idleTimeoutMillis: 30000,
-  connectionTimeoutMillis: 5000,
-};
+// Se DATABASE_URL estiver definida, usa ela (Render, Railway, etc.)
+// Caso contrário, usa as variáveis individuais (desenvolvimento local)
+const poolConfig: PoolConfig = env.databaseUrl
+  ? {
+      connectionString: env.databaseUrl,
+      ssl: env.isProduction ? { rejectUnauthorized: false } : false,
+      max: 20,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 5000,
+    }
+  : {
+      host: env.dbHost,
+      port: env.dbPort,
+      database: env.dbName,
+      user: env.dbUser,
+      password: env.dbPassword,
+      max: 20,
+      idleTimeoutMillis: 30000,
+      connectionTimeoutMillis: 5000,
+    };
 
 let pool: Pool;
 
