@@ -27,7 +27,7 @@ O Render usará o arquivo `render.yaml` na raiz do projeto para configurar todos
 3.  **Configure as Variáveis de Ambiente:**
     *   O Render pedirá para você preencher as variáveis de ambiente que não possuem um valor padrão (as que marcamos com `sync: false`).
     *   Você precisará definir:
-        *   `ADMIN_PASSWORD`: Crie uma senha forte para o usuário administrador.
+        *   `ADMIN_PASSWORD`: Crie uma senha forte para o usuário administrador. Ex: `VortexPay@2026!`
         *   `CORS_ORIGIN`: Cole as URLs que a Vercel gerará para os frontends (você fará isso no passo 2). Por enquanto, pode deixar em `*` ou preencher depois.
 
 4.  **Clique em "Apply"** para iniciar o deploy.
@@ -59,15 +59,13 @@ Você criará três projetos separados na Vercel, um para cada frontend.
         *   **Environment Variable:** `VITE_API_URL` (a mesma URL da API do Render).
     *   **Landing Page:**
         *   **Root Directory:** `apps/landing-page`
-        *   **Build Command:** Deixe em branco ou use `echo "Static HTML"`.
-        *   **Output Directory:** Deixe em branco (a Vercel servirá os arquivos da raiz).
         *   Não precisa de variáveis de ambiente.
 
 4.  **Atualize o CORS no Render:**
-    *   Após o deploy na Vercel, você terá as URLs dos seus frontends (ex: `https://vortexpay-admin.vercel.app`).
+    *   Após o deploy na Vercel, você terá as URLs dos seus frontends.
     *   Volte ao dashboard do Render, vá para o serviço `vortexpay-api`, na seção **Environment**.
     *   Atualize a variável `CORS_ORIGIN` com as URLs da Vercel, separadas por vírgula:
-        `https://<url-admin>.vercel.app,https://<url-portal>.vercel.app,https://<url-landing>.vercel.app`
+        `https://vortexpay-admin.vercel.app,https://vortexpay-portal.vercel.app,https://vortexpay-site.vercel.app`
 
 ---
 
@@ -76,8 +74,8 @@ Você criará três projetos separados na Vercel, um para cada frontend.
 Após seguir esses passos, sua plataforma Vortex Pay estará totalmente funcional e online, com deploy automatizado a cada `git push` para a branch `master`.
 
 - **Backend:** `https://vortexpay-api.onrender.com`
-- **Admin:** `https://<seu-projeto-admin>.vercel.app`
-- **Portal:** `https://<seu-projeto-portal>.vercel.app`
-- **Site:** `https://<seu-projeto-site>.vercel.app`
+- **Admin:** `https://vortexpay-admin.vercel.app`
+- **Portal:** `https://vortexpay-portal.vercel.app`
+- **Site:** `https://vortexpay-site.vercel.app`
 
 Lembre-se de guardar a senha do administrador em um local seguro.
