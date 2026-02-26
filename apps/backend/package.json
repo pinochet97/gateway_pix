@@ -6,7 +6,7 @@
   "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc",
+    "build": "tsc && cp -r src/database/migrations dist/database/migrations",
     "start": "node dist/server.js",
     "start:prod": "node dist/server.js",
     "migrate": "tsx src/database/migrate.ts",
