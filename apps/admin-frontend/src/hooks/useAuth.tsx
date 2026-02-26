@@ -59,9 +59,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       localStorage.setItem('pix_admin_token', newToken);
       localStorage.setItem('pix_admin_user', JSON.stringify(userData));
     } catch (err: unknown) {
-      const message =
+      const rawMessage =
         (err as { response?: { data?: { error?: { message?: string } } } })
-          ?.response?.data?.error?.message || 'Login failed';
+          ?.response?.data?.error?.message || '';
+      // Traduzir mensagens comuns para português
+      let message = rawMessage;
+      if (rawMessage.toLowerCase().includes('too many') || rawMessage.toLowerCase().includes('muitas')) {
+        message = 'Muitas tentativas de login. Aguarde 5 minutos e tente novamente.';
+      } else if (rawMessage.toLowerCase().includes('invalid') || rawMessage.toLowerCase().includes('credentials')) {
+        message = 'E-mail ou senha incorretos. Verifique e tente novamente.';
+      } else if (!message) {
+        message = 'Erro ao fazer login. Tente novamente.';  
+      }
       setError(message);
       throw new Error(message);
     } finally {

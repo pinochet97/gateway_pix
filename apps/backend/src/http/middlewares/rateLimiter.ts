@@ -10,21 +10,22 @@ export const globalRateLimiter = rateLimit({
     success: false,
     error: {
       code: 'TOO_MANY_REQUESTS',
-      message: 'Too many requests, please try again later',
+      message: 'Muitas requisições. Aguarde alguns minutos e tente novamente.',
     },
   },
 });
 
 export const authRateLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 10, // 10 login attempts per window
+  windowMs: 5 * 60 * 1000, // 5 minutos (era 15)
+  max: 30, // 30 tentativas por janela (era 10)
   standardHeaders: true,
   legacyHeaders: false,
+  skipSuccessfulRequests: true, // Não conta requisições bem-sucedidas
   message: {
     success: false,
     error: {
       code: 'TOO_MANY_REQUESTS',
-      message: 'Too many login attempts, please try again later',
+      message: 'Muitas tentativas de login. Aguarde 5 minutos e tente novamente.',
     },
   },
 });
