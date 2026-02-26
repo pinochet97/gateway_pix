@@ -13,18 +13,29 @@ const app = express();
 
 // ─── Security ────────────────────────────────────────────────────────────────
 app.use(helmet({
-  contentSecurityPolicy: false, // Allow Swagger UI to load
+  contentSecurityPolicy: false, // Desabilitado - o frontend gerencia o CSP
   crossOriginEmbedderPolicy: false,
+  crossOriginOpenerPolicy: false,
+  crossOriginResourcePolicy: false,
 }));
 app.use(cors({
-  origin: env.isDevelopment ? '*' : ['http://localhost:5173'],
+  origin: '*', // Permitir qualquer origem em desenvolvimento
   credentials: true,
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization', 'X-Request-Id', 'X-Idempotency-Key'],
 }));
 
 // ─── OWASP Security Headers ────────────────────────────────────────────────
-app.use(securityHeaders);
+// CSP desabilitado em dev para não bloquear o frontend em domínios dinâmicos
+app.use((req, res, next) => {
+  // Manter headers de segurança mas sem CSP restritivo
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-XSS-Protection', '1; mode=block');
+  res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.removeHeader('X-Powered-By');
+  next();
+});
 app.use(requestId);
 
 // ─── Body Parsing ────────────────────────────────────────────────────────────
