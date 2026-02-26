@@ -145,12 +145,12 @@ export default function Webhooks() {
   }, {});
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in-up">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900">Webhooks</h2>
-          <p className="text-sm text-slate-400 mt-1">Receba notificações em tempo real sobre eventos da sua conta</p>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">Webhooks</h2>
+          <p className="text-xs sm:text-sm text-slate-400 mt-0.5 sm:mt-1">Receba notificações em tempo real sobre eventos da sua conta</p>
         </div>
         <div className="flex gap-3">
           <button
@@ -171,7 +171,7 @@ export default function Webhooks() {
       </div>
 
       {/* Info card */}
-      <div className="info-card animate-fade-in-up stagger-1" style={{ opacity: 0 }}>
+      <div className="info-card animate-fade-in-up stagger-1">
         <div className="flex gap-3">
           <div className="w-10 h-10 rounded-xl bg-violet-100 flex items-center justify-center flex-shrink-0">
             <Bell className="w-5 h-5 text-violet-600" />
@@ -187,7 +187,7 @@ export default function Webhooks() {
       </div>
 
       {/* Webhooks list */}
-      <div className="glass-card overflow-hidden animate-fade-in-up stagger-2" style={{ opacity: 0 }}>
+      <div className="glass-card overflow-hidden animate-fade-in-up stagger-2">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Globe className="w-4 h-4 text-indigo-500" />

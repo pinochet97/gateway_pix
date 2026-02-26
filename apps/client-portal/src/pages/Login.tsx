@@ -80,13 +80,13 @@ export default function Login() {
           <div className="space-y-6">
             <h2
               className="text-[32px] font-extrabold text-white leading-tight animate-fade-in-up"
-              style={{ animationDelay: '0.2s', opacity: 0 }}
+             
             >
               Portal do<br />Cliente
             </h2>
             <p
               className="text-indigo-200/80 text-[15px] leading-relaxed animate-fade-in-up"
-              style={{ animationDelay: '0.3s', opacity: 0 }}
+             
             >
               Gerencie suas cobranças, acompanhe pagamentos e controle suas chaves de API em um único lugar.
             </p>
@@ -94,7 +94,7 @@ export default function Login() {
 
           <div
             className="mt-10 grid grid-cols-2 gap-3 animate-fade-in-up"
-            style={{ animationDelay: '0.4s', opacity: 0 }}
+           
           >
             {features.map((feat) => (
               <div
@@ -111,7 +111,7 @@ export default function Login() {
 
         <p
           className="text-[11px] text-indigo-400/50 animate-fade-in-up"
-          style={{ animationDelay: '0.6s', opacity: 0 }}
+         
         >
           &copy; {new Date().getFullYear()} Vortex Pay. Todos os direitos reservados.
         </p>

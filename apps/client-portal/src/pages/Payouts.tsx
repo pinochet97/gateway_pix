@@ -50,7 +50,7 @@ function SkeletonTable() {
   return (
     <div className="divide-y divide-slate-50">
       {[1, 2, 3, 4, 5].map((i) => (
-        <div key={i} className="flex items-center gap-4 px-6 py-5">
+        <div key={i} className="flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3 sm:py-5">
           <div className="skeleton w-10 h-10 rounded-xl flex-shrink-0" />
           <div className="flex-1">
             <div className="skeleton h-4 w-48 mb-2" />
@@ -155,12 +155,12 @@ export default function Payouts() {
   }, {});
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in-up">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900">Payouts</h2>
-          <p className="text-sm text-slate-400 mt-1">Gerencie suas transferências Pix para terceiros</p>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">Payouts</h2>
+          <p className="text-xs sm:text-sm text-slate-400 mt-0.5 sm:mt-1">Gerencie suas transferências Pix para terceiros</p>
         </div>
         <div className="flex gap-3">
           <button
@@ -182,7 +182,7 @@ export default function Payouts() {
       </div>
 
       {/* Balance info */}
-      <div className="info-card animate-fade-in-up stagger-1" style={{ opacity: 0 }}>
+      <div className="info-card animate-fade-in-up stagger-1">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-xl bg-indigo-100 flex items-center justify-center">
             <Wallet className="w-5 h-5 text-indigo-600" />
@@ -195,7 +195,7 @@ export default function Payouts() {
       </div>
 
       {/* Search & Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 animate-fade-in-up stagger-2" style={{ opacity: 0 }}>
+      <div className="flex flex-col sm:flex-row gap-3 animate-fade-in-up stagger-2">
         <div className="relative flex-1">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
@@ -249,7 +249,7 @@ export default function Payouts() {
       </div>
 
       {/* Table */}
-      <div className="glass-card overflow-hidden animate-fade-in-up stagger-3" style={{ opacity: 0 }}>
+      <div className="glass-card overflow-hidden animate-fade-in-up stagger-3">
         {loading ? (
           <SkeletonTable />
         ) : filtered.length === 0 ? (
@@ -279,7 +279,7 @@ export default function Payouts() {
           </div>
         ) : (
           <>
-            <div className="hidden md:grid grid-cols-12 gap-4 px-6 py-3.5 bg-slate-50/80 border-b border-slate-100">
+            <div className="hidden md:grid grid-cols-12 gap-3 sm:gap-4 px-4 sm:px-6 py-3 sm:py-3.5 bg-slate-50/80 border-b border-slate-100">
               <div className="col-span-3 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Destinatário</div>
               <div className="col-span-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Valor</div>
               <div className="col-span-2 text-[11px] font-bold text-slate-500 uppercase tracking-wider">Status</div>
@@ -291,7 +291,7 @@ export default function Payouts() {
                 const st = statusConfig[p.status] || statusConfig.PENDING;
                 const StIcon = st.icon;
                 return (
-                  <div key={p.id} className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 px-6 py-4 hover:bg-slate-50/50 transition-colors items-center">
+                  <div key={p.id} className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-3 sm:gap-4 px-4 sm:px-6 py-3 sm:py-4 hover:bg-slate-50/50 transition-colors items-center">
                     <div className="col-span-3 flex items-center gap-3">
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${st.bg}`}>
                         <ArrowUpRight className={`w-4 h-4 ${st.color}`} />
@@ -333,7 +333,7 @@ export default function Payouts() {
                 );
               })}
             </div>
-            <div className="px-6 py-3.5 border-t border-slate-100 bg-slate-50/50">
+            <div className="px-4 sm:px-6 py-3 sm:py-3.5 border-t border-slate-100 bg-slate-50/50">
               <p className="text-xs text-slate-400">
                 Mostrando {filtered.length} de {payouts.length} payouts
               </p>

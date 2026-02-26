@@ -27,7 +27,7 @@ function formatDate(dateStr: string) {
 
 function SkeletonRow() {
   return (
-    <div className="flex items-center gap-4 px-6 py-4">
+    <div className="flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3 sm:py-4">
       <div className="skeleton w-10 h-10 rounded-xl flex-shrink-0" />
       <div className="flex-1">
         <div className="skeleton h-4 w-40 mb-2" />
@@ -104,12 +104,12 @@ export default function Statement() {
   }, {});
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in-up">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900">Extrato</h2>
-          <p className="text-sm text-slate-400 mt-1">Acompanhe todas as movimentações da sua conta</p>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">Extrato</h2>
+          <p className="text-xs sm:text-sm text-slate-400 mt-0.5 sm:mt-1">Acompanhe todas as movimentações da sua conta</p>
         </div>
         <div className="flex gap-3">
           <button
@@ -142,13 +142,13 @@ export default function Statement() {
           ))}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-fade-in-up stagger-1" style={{ opacity: 0 }}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-fade-in-up stagger-1">
           <div className="glass-card p-5 border-l-4 border-l-emerald-400">
             <div className="flex items-center gap-2 mb-2">
               <Wallet className="w-4 h-4 text-emerald-500" />
               <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Disponível</p>
             </div>
-            <p className="text-2xl font-extrabold text-slate-900">{formatBRL(balance.available)}</p>
+            <p className="text-xl sm:text-2xl font-extrabold text-slate-900">{formatBRL(balance.available)}</p>
             <p className="text-[11px] text-emerald-600 mt-1 font-medium">Pronto para saque</p>
           </div>
           <div className="glass-card p-5 border-l-4 border-l-amber-400">
@@ -156,7 +156,7 @@ export default function Statement() {
               <Clock className="w-4 h-4 text-amber-500" />
               <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Pendente</p>
             </div>
-            <p className="text-2xl font-extrabold text-slate-900">{formatBRL(balance.pending)}</p>
+            <p className="text-xl sm:text-2xl font-extrabold text-slate-900">{formatBRL(balance.pending)}</p>
             <p className="text-[11px] text-amber-600 mt-1 font-medium">Em processamento</p>
           </div>
           <div className="glass-card p-5 border-l-4 border-l-indigo-400">
@@ -164,7 +164,7 @@ export default function Statement() {
               <TrendingUp className="w-4 h-4 text-indigo-500" />
               <p className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total</p>
             </div>
-            <p className="text-2xl font-extrabold text-slate-900">{formatBRL(balance.total)}</p>
+            <p className="text-xl sm:text-2xl font-extrabold text-slate-900">{formatBRL(balance.total)}</p>
             <p className="text-[11px] text-indigo-600 mt-1 font-medium">Saldo consolidado</p>
           </div>
         </div>
@@ -172,7 +172,7 @@ export default function Statement() {
 
       {/* Summary bar */}
       {!loading && entries.length > 0 && (
-        <div className="flex flex-wrap gap-4 animate-fade-in-up stagger-2" style={{ opacity: 0 }}>
+        <div className="flex flex-wrap gap-4 animate-fade-in-up stagger-2">
           <div className="flex items-center gap-2 px-4 py-2.5 bg-emerald-50 rounded-xl border border-emerald-100">
             <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
             <span className="text-xs font-semibold text-emerald-700">Entradas: {formatBRL(totalCredits)}</span>
@@ -189,7 +189,7 @@ export default function Statement() {
       )}
 
       {/* Search & Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 animate-fade-in-up stagger-3" style={{ opacity: 0 }}>
+      <div className="flex flex-col sm:flex-row gap-3 animate-fade-in-up stagger-3">
         <div className="relative flex-1">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
@@ -234,7 +234,7 @@ export default function Statement() {
       </div>
 
       {/* Statement entries grouped by date */}
-      <div className="glass-card overflow-hidden animate-fade-in-up stagger-4" style={{ opacity: 0 }}>
+      <div className="glass-card overflow-hidden animate-fade-in-up stagger-4">
         {loading ? (
           <div className="divide-y divide-slate-50">
             {[1, 2, 3, 4, 5, 6].map((i) => <SkeletonRow key={i} />)}
@@ -273,7 +273,7 @@ export default function Statement() {
                     <div
                       key={i}
                       onClick={() => setShowDetail(e)}
-                      className="flex items-center gap-4 px-6 py-4 hover:bg-slate-50/50 transition-colors cursor-pointer"
+                      className="flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3 sm:py-4 hover:bg-slate-50/50 transition-colors cursor-pointer"
                     >
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${
                         e.type === 'CREDIT' ? 'bg-emerald-50' : 'bg-red-50'
@@ -302,7 +302,7 @@ export default function Statement() {
                 </div>
               </div>
             ))}
-            <div className="px-6 py-3.5 border-t border-slate-100 bg-slate-50/50">
+            <div className="px-4 sm:px-6 py-3 sm:py-3.5 border-t border-slate-100 bg-slate-50/50">
               <p className="text-xs text-slate-400">
                 Mostrando {filtered.length} de {entries.length} movimentações
               </p>

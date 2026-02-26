@@ -59,15 +59,15 @@ export default function Settings() {
   const status = statusLabel(client?.status || 'ACTIVE');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="animate-fade-in-up">
-        <h2 className="text-2xl font-extrabold text-slate-900">Configurações</h2>
-        <p className="text-sm text-slate-400 mt-1">Gerencie sua conta e preferências</p>
+        <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">Configurações</h2>
+        <p className="text-xs sm:text-sm text-slate-400 mt-0.5 sm:mt-1">Gerencie sua conta e preferências</p>
       </div>
 
       {/* Profile Card */}
-      <div className="glass-card overflow-hidden animate-fade-in-up stagger-1" style={{ opacity: 0 }}>
+      <div className="glass-card overflow-hidden animate-fade-in-up stagger-1">
         <div className="p-6 sm:p-8">
           <div className="flex flex-col sm:flex-row items-start sm:items-center gap-5">
             <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center shadow-lg shadow-indigo-200">
@@ -94,7 +94,7 @@ export default function Settings() {
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 bg-slate-100 p-1 rounded-xl animate-fade-in-up stagger-2" style={{ opacity: 0 }}>
+      <div className="flex gap-1 bg-slate-100 p-1 rounded-xl animate-fade-in-up stagger-2">
         {tabs.map((tab) => (
           <button
             key={tab.key}

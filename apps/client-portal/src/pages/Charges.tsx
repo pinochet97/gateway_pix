@@ -146,34 +146,34 @@ export default function Charges() {
   }, {});
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in-up">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900">Cobranças</h2>
-          <p className="text-sm text-slate-400 mt-1">Gerencie e acompanhe todas as suas cobranças Pix</p>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">Cobranças</h2>
+          <p className="text-xs sm:text-sm text-slate-400 mt-0.5 sm:mt-1">Gerencie e acompanhe todas as suas cobranças Pix</p>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-2 sm:gap-3">
           <button
             onClick={() => load(true)}
             disabled={refreshing}
-            className="btn-secondary flex items-center gap-2 text-sm !px-4 !py-2.5"
+            className="btn-secondary flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm !px-3 sm:!px-4 !py-2 sm:!py-2.5"
           >
-            <RefreshCw className={`w-4 h-4 ${refreshing ? 'animate-spin' : ''}`} />
-            Atualizar
+            <RefreshCw className={`w-3.5 h-3.5 sm:w-4 sm:h-4 ${refreshing ? 'animate-spin' : ''}`} />
+            <span className="hidden sm:inline">Atualizar</span>
           </button>
           <button
             onClick={() => setShowCreate(true)}
-            className="btn-primary flex items-center gap-2 text-sm"
+            className="btn-primary flex items-center gap-1.5 sm:gap-2 text-xs sm:text-sm"
           >
-            <Plus className="w-4 h-4" />
+            <Plus className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             Nova Cobrança
           </button>
         </div>
       </div>
 
       {/* Search & Filters */}
-      <div className="flex flex-col sm:flex-row gap-3 animate-fade-in-up stagger-1" style={{ opacity: 0 }}>
+      <div className="flex flex-col sm:flex-row gap-3 animate-fade-in-up stagger-1">
         <div className="relative flex-1">
           <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
           <input
@@ -227,7 +227,7 @@ export default function Charges() {
       </div>
 
       {/* Table */}
-      <div className="glass-card overflow-hidden animate-fade-in-up stagger-2" style={{ opacity: 0 }}>
+      <div className="glass-card overflow-hidden animate-fade-in-up stagger-2">
         {loading ? (
           <SkeletonTable />
         ) : filtered.length === 0 ? (
@@ -269,7 +269,7 @@ export default function Charges() {
                 const st = statusConfig[c.status] || statusConfig.PENDING;
                 const StIcon = st.icon;
                 return (
-                  <div key={c.id} className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 px-6 py-4 hover:bg-slate-50/50 transition-colors items-center">
+                  <div key={c.id} className="grid grid-cols-1 md:grid-cols-12 gap-2 md:gap-4 px-4 sm:px-6 py-3 sm:py-4 hover:bg-slate-50/50 transition-colors items-center">
                     <div className="col-span-4 flex items-center gap-3">
                       <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${st.bg}`}>
                         <StIcon className={`w-4 h-4 ${st.color}`} />
@@ -311,7 +311,7 @@ export default function Charges() {
                 );
               })}
             </div>
-            <div className="px-6 py-3.5 border-t border-slate-100 bg-slate-50/50">
+            <div className="px-4 sm:px-6 py-3 sm:py-3.5 border-t border-slate-100 bg-slate-50/50">
               <p className="text-xs text-slate-400">
                 Mostrando {filtered.length} de {charges.length} cobranças
               </p>

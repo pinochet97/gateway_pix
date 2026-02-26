@@ -21,7 +21,7 @@ function SkeletonKeys() {
   return (
     <div className="divide-y divide-slate-50">
       {[1, 2, 3].map((i) => (
-        <div key={i} className="flex items-center gap-4 px-6 py-5">
+        <div key={i} className="flex items-center gap-3 sm:gap-4 px-4 sm:px-6 py-3 sm:py-5">
           <div className="skeleton w-12 h-12 rounded-xl flex-shrink-0" />
           <div className="flex-1">
             <div className="skeleton h-4 w-32 mb-2" />
@@ -124,12 +124,12 @@ export default function ApiKeys() {
   const revokedKeys = keys.filter((k) => k.status === 'REVOKED');
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-6">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 animate-fade-in-up">
         <div>
-          <h2 className="text-2xl font-extrabold text-slate-900">Chaves de API</h2>
-          <p className="text-sm text-slate-400 mt-1">Gerencie suas credenciais de acesso à API</p>
+          <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">Chaves de API</h2>
+          <p className="text-xs sm:text-sm text-slate-400 mt-0.5 sm:mt-1">Gerencie suas credenciais de acesso à API</p>
         </div>
         <div className="flex gap-3">
           <button
@@ -150,7 +150,7 @@ export default function ApiKeys() {
       </div>
 
       {/* Security info */}
-      <div className="info-card animate-fade-in-up stagger-1" style={{ opacity: 0 }}>
+      <div className="info-card animate-fade-in-up stagger-1">
         <div className="flex gap-3">
           <div className="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
             <Shield className="w-5 h-5 text-amber-600" />
@@ -166,7 +166,7 @@ export default function ApiKeys() {
       </div>
 
       {/* Quick start code example */}
-      <div className="glass-card overflow-hidden animate-fade-in-up stagger-2" style={{ opacity: 0 }}>
+      <div className="glass-card overflow-hidden animate-fade-in-up stagger-2">
         <div className="flex items-center gap-2 px-5 py-3 bg-slate-800 border-b border-slate-700">
           <Terminal className="w-4 h-4 text-slate-400" />
           <span className="text-xs font-semibold text-slate-400">Exemplo de uso</span>
@@ -182,7 +182,7 @@ export default function ApiKeys() {
       </div>
 
       {/* Active Keys */}
-      <div className="glass-card overflow-hidden animate-fade-in-up stagger-3" style={{ opacity: 0 }}>
+      <div className="glass-card overflow-hidden animate-fade-in-up stagger-3">
         <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Key className="w-4 h-4 text-indigo-500" />
