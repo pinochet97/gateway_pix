@@ -7,6 +7,7 @@ import payoutRoutes from './payoutRoutes';
 import auditRoutes from './auditRoutes';
 import dashboardRoutes from './dashboardRoutes';
 import clientPortalRoutes from './clientPortalRoutes';
+import jobsRoutes from './jobsRoutes';
 
 const router = Router();
 
@@ -30,6 +31,9 @@ router.use('/payouts', payoutRoutes);
 
 // Audit log routes
 router.use('/audit', auditRoutes);
+
+// Jobs routes
+router.use('/jobs', jobsRoutes);
 
 // Client Portal routes
 router.use('/', clientPortalRoutes);

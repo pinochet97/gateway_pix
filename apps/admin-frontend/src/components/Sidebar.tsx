@@ -12,6 +12,7 @@ import {
   Activity,
   ScrollText,
   Zap,
+  Timer,
 } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 
@@ -24,6 +25,7 @@ const navigation = [
   { name: 'Antifraude', href: '/antifraud', icon: Shield },
   { name: 'Conciliação', href: '/reconciliation', icon: FileCheck },
   { name: 'Auditoria', href: '/audit', icon: ScrollText },
+  { name: 'Jobs', href: '/jobs', icon: Timer },
   { name: 'Health', href: '/health', icon: Activity },
   { name: 'Configurações', href: '/settings', icon: Settings },
 ];

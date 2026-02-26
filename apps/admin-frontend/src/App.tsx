@@ -12,6 +12,7 @@ import { AuditLog } from './pages/AuditLog';
 import { Reconciliation } from './pages/Reconciliation';
 import { Antifraud } from './pages/Antifraud';
 import { Settings } from './pages/Settings';
+import Jobs from './pages/Jobs';
 
 function App() {
   return (
@@ -29,6 +30,7 @@ function App() {
             <Route path="audit" element={<AuditLog />} />
             <Route path="reconciliation" element={<Reconciliation />} />
             <Route path="antifraud" element={<Antifraud />} />
+            <Route path="jobs" element={<Jobs />} />
             <Route path="settings" element={<Settings />} />
           </Route>
         </Routes>

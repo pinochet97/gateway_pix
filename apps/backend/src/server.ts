@@ -1,10 +1,11 @@
 import { app } from './app';
 import { env, logger, testDatabaseConnection, closeDatabasePool } from './config';
 import { runMigrations, seedAdminUser } from './database';
+import { initializeJobs, jobScheduler } from './jobs';
 
 async function bootstrap(): Promise<void> {
   logger.info('═══════════════════════════════════════════════════════');
-  logger.info('  Pix Platform Backend - Starting...');
+  logger.info('  Vortex Pay Backend - Starting...');
   logger.info('═══════════════════════════════════════════════════════');
   logger.info({ env: env.nodeEnv, port: env.port }, 'Configuration loaded');
 
@@ -27,12 +28,21 @@ async function bootstrap(): Promise<void> {
     } catch (error) {
       logger.error({ error }, 'Admin seed failed');
     }
+
+    // Initialize background jobs
+    try {
+      initializeJobs();
+      logger.info('Background jobs initialized');
+    } catch (error) {
+      logger.error({ error }, 'Failed to initialize jobs');
+    }
   }
 
   // Start HTTP server
   const server = app.listen(env.port, '0.0.0.0', () => {
     logger.info(`Server running on http://0.0.0.0:${env.port}`);
     logger.info(`Health check: http://localhost:${env.port}/health`);
+    logger.info(`Swagger docs: http://localhost:${env.port}/docs`);
     logger.info(`API base: http://localhost:${env.port}${env.apiPrefix}`);
     logger.info('═══════════════════════════════════════════════════════');
   });
@@ -40,6 +50,10 @@ async function bootstrap(): Promise<void> {
   // Graceful shutdown
   const gracefulShutdown = async (signal: string) => {
     logger.info({ signal }, 'Received shutdown signal');
+
+    // Stop background jobs first
+    jobScheduler.stop();
+    logger.info('Background jobs stopped');
 
     server.close(async () => {
       logger.info('HTTP server closed');
