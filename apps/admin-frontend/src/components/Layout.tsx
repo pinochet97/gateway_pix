@@ -1,10 +1,39 @@
-import { Outlet, Navigate } from 'react-router-dom';
+import { useState, useEffect } from 'react';
+import { Outlet, Navigate, useLocation } from 'react-router-dom';
 import { Sidebar } from './Sidebar';
 import { useAuth } from '../hooks/useAuth';
-import { Zap } from 'lucide-react';
+import { Zap, Menu, X } from 'lucide-react';
 
 export function Layout() {
   const { isAuthenticated, isLoading } = useAuth();
+  const [sidebarOpen, setSidebarOpen] = useState(false);
+  const location = useLocation();
+
+  // Fechar sidebar ao navegar (mobile)
+  useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  // Fechar sidebar ao redimensionar para desktop
+  useEffect(() => {
+    const handleResize = () => {
+      if (window.innerWidth >= 1024) {
+        setSidebarOpen(false);
+      }
+    };
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
+
+  // Bloquear scroll do body quando sidebar mobile está aberta
+  useEffect(() => {
+    if (sidebarOpen) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = '';
+    }
+    return () => { document.body.style.overflow = ''; };
+  }, [sidebarOpen]);
 
   if (isLoading) {
     return (
@@ -34,13 +63,63 @@ export function Layout() {
 
   return (
     <div className="flex min-h-screen" style={{ background: '#f1f5f9' }}>
-      <Sidebar />
-      <main className="flex-1 overflow-auto">
-        {/* Top accent gradient bar */}
-        <div className="h-1 w-full"
+      {/* Overlay escuro para mobile quando sidebar está aberta */}
+      {sidebarOpen && (
+        <div
+          className="fixed inset-0 bg-black/50 z-40 lg:hidden transition-opacity duration-300"
+          onClick={() => setSidebarOpen(false)}
+        />
+      )}
+
+      {/* Sidebar - fixa no desktop, drawer no mobile */}
+      <div
+        className={`
+          fixed inset-y-0 left-0 z-50 w-[260px]
+          transform transition-transform duration-300 ease-in-out
+          lg:relative lg:translate-x-0 lg:z-auto
+          ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}
+        `}
+      >
+        {/* Botão fechar no mobile (dentro da sidebar) */}
+        <button
+          onClick={() => setSidebarOpen(false)}
+          className="absolute top-4 right-3 z-10 p-2 rounded-lg text-white/70 hover:text-white hover:bg-white/10 transition-all lg:hidden"
+        >
+          <X className="w-5 h-5" />
+        </button>
+        <Sidebar onNavigate={() => setSidebarOpen(false)} />
+      </div>
+
+      {/* Conteúdo principal */}
+      <main className="flex-1 overflow-auto min-w-0">
+        {/* Top bar mobile com hamburger */}
+        <div className="lg:hidden sticky top-0 z-30 flex items-center gap-3 px-4 py-3"
+          style={{ background: 'linear-gradient(135deg, #1e1b4b 0%, #312e81 100%)' }}
+        >
+          <button
+            onClick={() => setSidebarOpen(true)}
+            className="p-2 rounded-lg text-white/80 hover:text-white hover:bg-white/10 transition-all"
+          >
+            <Menu className="w-5 h-5" />
+          </button>
+          <div className="flex items-center gap-2">
+            <div className="w-7 h-7 rounded-lg flex items-center justify-center"
+              style={{ background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)' }}
+            >
+              <Zap className="w-4 h-4 text-white" />
+            </div>
+            <span className="text-[15px] font-bold text-white">
+              Vortex <span className="text-indigo-300">Pay</span>
+            </span>
+          </div>
+        </div>
+
+        {/* Top accent gradient bar - visível apenas no desktop */}
+        <div className="hidden lg:block h-1 w-full"
           style={{ background: 'linear-gradient(90deg, #6366f1 0%, #8b5cf6 25%, #a78bfa 50%, #10b981 75%, #34d399 100%)' }}
         />
-        <div className="p-6 lg:p-8 max-w-[1400px]">
+
+        <div className="p-4 sm:p-6 lg:p-8 max-w-[1400px]">
           <Outlet />
         </div>
       </main>

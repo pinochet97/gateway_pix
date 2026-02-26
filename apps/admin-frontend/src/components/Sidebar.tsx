@@ -30,11 +30,15 @@ const navigation = [
   { name: 'Configurações', href: '/settings', icon: Settings },
 ];
 
-export function Sidebar() {
+interface SidebarProps {
+  onNavigate?: () => void;
+}
+
+export function Sidebar({ onNavigate }: SidebarProps) {
   const { user, logout } = useAuth();
 
   return (
-    <aside className="flex flex-col w-[260px] min-h-screen relative select-none"
+    <aside className="flex flex-col w-[260px] h-full min-h-screen relative select-none overflow-hidden"
       style={{ background: 'linear-gradient(180deg, #1e1b4b 0%, #312e81 50%, #3730a3 100%)' }}
     >
       {/* Decorative gradient orb */}
@@ -70,12 +74,13 @@ export function Sidebar() {
             key={item.name}
             to={item.href}
             end={item.href === '/'}
+            onClick={onNavigate}
             className={({ isActive }) =>
               `nav-item group ${isActive ? 'active' : ''}`
             }
             style={{ animationDelay: `${index * 0.03}s` }}
           >
-            <div className={`w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300`}
+            <div className="w-8 h-8 rounded-lg flex items-center justify-center transition-all duration-300"
               style={{ background: 'rgba(255,255,255,0.06)' }}
             >
               <item.icon className="w-[16px] h-[16px]" />
