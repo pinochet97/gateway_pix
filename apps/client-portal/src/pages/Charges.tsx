@@ -43,7 +43,7 @@ export default function Charges() {
 
   const statusColor: Record<string, string> = {
     CREATED: 'bg-blue-100 text-blue-700',
-    PAID: 'bg-emerald-100 text-emerald-700',
+    PAID: 'bg-indigo-100 text-emerald-700',
     EXPIRED: 'bg-gray-100 text-gray-600',
     CANCELLED: 'bg-red-100 text-red-700',
   };
@@ -54,7 +54,7 @@ export default function Charges() {
         <h2 className="text-2xl font-bold text-gray-900">Cobranças Pix</h2>
         <button
           onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2.5 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition-colors text-sm font-medium"
         >
           <Plus className="w-4 h-4" /> Nova Cobrança
         </button>
@@ -63,7 +63,7 @@ export default function Charges() {
       {/* Table */}
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         {loading ? (
-          <div className="flex items-center justify-center h-40"><div className="animate-spin w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full" /></div>
+          <div className="flex items-center justify-center h-40"><div className="animate-spin w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full" /></div>
         ) : charges.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-40 text-gray-400">
             <Receipt className="w-10 h-10 mb-2" />
@@ -119,7 +119,7 @@ export default function Charges() {
                   value={form.amount}
                   onChange={(e) => setForm({ ...form, amount: e.target.value })}
                   placeholder="100.00"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
                 />
               </div>
               <div>
@@ -129,13 +129,13 @@ export default function Charges() {
                   value={form.description}
                   onChange={(e) => setForm({ ...form, description: e.target.value })}
                   placeholder="Pagamento de serviço"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
                 />
               </div>
               <button
                 onClick={handleCreate}
                 disabled={creating || !form.amount}
-                className="w-full py-3 bg-emerald-600 text-white font-medium rounded-lg hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+                className="w-full py-3 bg-indigo-500 text-white font-medium rounded-lg hover:bg-indigo-600 disabled:opacity-50 transition-colors"
               >
                 {creating ? 'Criando...' : 'Criar Cobrança'}
               </button>

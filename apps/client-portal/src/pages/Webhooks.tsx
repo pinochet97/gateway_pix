@@ -64,7 +64,7 @@ export default function Webhooks() {
         <h2 className="text-2xl font-bold text-gray-900">Webhooks</h2>
         <button
           onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2.5 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition-colors text-sm font-medium"
         >
           <Plus className="w-4 h-4" /> Novo Webhook
         </button>
@@ -79,7 +79,7 @@ export default function Webhooks() {
 
       <div className="bg-white rounded-xl border border-gray-200">
         {loading ? (
-          <div className="flex items-center justify-center h-40"><div className="animate-spin w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full" /></div>
+          <div className="flex items-center justify-center h-40"><div className="animate-spin w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full" /></div>
         ) : webhooks.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-40 text-gray-400">
             <Webhook className="w-10 h-10 mb-2" />
@@ -125,7 +125,7 @@ export default function Webhooks() {
                   value={form.url}
                   onChange={(e) => setForm({ ...form, url: e.target.value })}
                   placeholder="https://seusite.com/webhooks/pix"
-                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none"
+                  className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none"
                 />
               </div>
               <div>
@@ -137,7 +137,7 @@ export default function Webhooks() {
                         type="checkbox"
                         checked={form.events.includes(ev)}
                         onChange={() => toggleEvent(ev)}
-                        className="w-4 h-4 text-emerald-600 rounded border-gray-300 focus:ring-emerald-500"
+                        className="w-4 h-4 text-indigo-500 rounded border-gray-300 focus:ring-indigo-500"
                       />
                       <span className="text-sm text-gray-700">{ev}</span>
                     </label>
@@ -147,7 +147,7 @@ export default function Webhooks() {
               <button
                 onClick={handleCreate}
                 disabled={creating || !form.url || form.events.length === 0}
-                className="w-full py-3 bg-emerald-600 text-white font-medium rounded-lg hover:bg-emerald-700 disabled:opacity-50 transition-colors"
+                className="w-full py-3 bg-indigo-500 text-white font-medium rounded-lg hover:bg-indigo-600 disabled:opacity-50 transition-colors"
               >
                 {creating ? 'Criando...' : 'Criar Webhook'}
               </button>

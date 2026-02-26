@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
   X,
+  Zap,
 } from 'lucide-react';
 import { useState } from 'react';
 
@@ -33,36 +34,44 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex">
+    <div className="min-h-screen bg-slate-50 flex">
       {/* Mobile overlay */}
       {sidebarOpen && (
         <div className="fixed inset-0 bg-black/50 z-40 lg:hidden" onClick={() => setSidebarOpen(false)} />
       )}
 
       {/* Sidebar */}
-      <aside className={`fixed lg:static inset-y-0 left-0 z-50 w-64 bg-white border-r border-gray-200 transform transition-transform lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+      <aside
+        className={`fixed lg:static inset-y-0 left-0 z-50 w-64 transform transition-transform lg:translate-x-0 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}
+        style={{ background: 'linear-gradient(180deg, #1e1b4b 0%, #312e81 100%)' }}
+      >
         <div className="h-full flex flex-col">
           {/* Logo */}
-          <div className="h-16 flex items-center justify-between px-6 border-b border-gray-200">
-            <div className="flex items-center gap-2">
-              <div className="w-8 h-8 bg-emerald-600 rounded-lg flex items-center justify-center">
-                <span className="text-white font-bold text-sm">P</span>
+          <div className="h-16 flex items-center justify-between px-6 border-b border-white/10">
+            <div className="flex items-center gap-2.5">
+              <div
+                className="w-8 h-8 rounded-lg flex items-center justify-center"
+                style={{ background: 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #a78bfa 100%)' }}
+              >
+                <Zap className="w-4 h-4 text-white" />
               </div>
-              <span className="font-bold text-gray-900">Pix Portal</span>
+              <span className="font-bold text-white text-sm tracking-tight">Vortex Pay</span>
             </div>
             <button className="lg:hidden" onClick={() => setSidebarOpen(false)}>
-              <X className="w-5 h-5 text-gray-500" />
+              <X className="w-5 h-5 text-white/60" />
             </button>
           </div>
 
           {/* User info */}
-          <div className="px-6 py-4 border-b border-gray-100">
-            <p className="text-sm font-medium text-gray-900 truncate">{user?.name}</p>
-            <p className="text-xs text-gray-500 truncate">{user?.email}</p>
-            <span className={`inline-block mt-1 text-xs px-2 py-0.5 rounded-full ${
-              user?.kyc_status === 'APPROVED' ? 'bg-emerald-100 text-emerald-700' :
-              user?.kyc_status === 'PENDING' ? 'bg-yellow-100 text-yellow-700' :
-              'bg-red-100 text-red-700'
+          <div className="px-6 py-4 border-b border-white/10">
+            <p className="text-sm font-medium text-white truncate">{user?.name}</p>
+            <p className="text-xs text-indigo-300/60 truncate">{user?.email}</p>
+            <span className={`inline-block mt-1.5 text-[10px] px-2 py-0.5 rounded-full font-medium ${
+              user?.kyc_status === 'APPROVED'
+                ? 'bg-emerald-500/20 text-emerald-300'
+                : user?.kyc_status === 'PENDING'
+                ? 'bg-amber-500/20 text-amber-300'
+                : 'bg-red-500/20 text-red-300'
             }`}>
               KYC: {user?.kyc_status}
             </span>
@@ -74,12 +83,13 @@ export default function Layout() {
               <NavLink
                 key={item.to}
                 to={item.to}
+                end={item.to === '/'}
                 onClick={() => setSidebarOpen(false)}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors ${
+                  `flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 ${
                     isActive
-                      ? 'bg-emerald-50 text-emerald-700'
-                      : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
+                      ? 'bg-white/15 text-white shadow-sm'
+                      : 'text-indigo-200/70 hover:bg-white/8 hover:text-white'
                   }`
                 }
               >
@@ -90,10 +100,10 @@ export default function Layout() {
           </nav>
 
           {/* Logout */}
-          <div className="p-3 border-t border-gray-200">
+          <div className="p-3 border-t border-white/10">
             <button
               onClick={handleLogout}
-              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-red-600 hover:bg-red-50 transition-colors"
+              className="flex items-center gap-3 w-full px-3 py-2.5 rounded-lg text-sm font-medium text-red-300/80 hover:bg-red-500/10 hover:text-red-300 transition-all duration-200"
             >
               <LogOut className="w-5 h-5" />
               Sair
@@ -105,11 +115,15 @@ export default function Layout() {
       {/* Main content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top bar */}
-        <header className="h-16 bg-white border-b border-gray-200 flex items-center px-6">
+        <header className="h-16 bg-white border-b border-slate-200 flex items-center px-6 shadow-sm">
           <button className="lg:hidden mr-4" onClick={() => setSidebarOpen(true)}>
-            <Menu className="w-6 h-6 text-gray-600" />
+            <Menu className="w-6 h-6 text-slate-600" />
           </button>
-          <h1 className="text-lg font-semibold text-gray-900">Portal do Cliente</h1>
+          <h1 className="text-lg font-semibold text-slate-900">Portal do Cliente</h1>
+          <div className="ml-auto flex items-center gap-2">
+            <div className="w-2 h-2 rounded-full bg-emerald-400" />
+            <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">Online</span>
+          </div>
         </header>
 
         {/* Page content */}

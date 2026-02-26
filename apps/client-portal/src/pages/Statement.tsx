@@ -22,7 +22,7 @@ export default function Statement() {
     });
   }, []);
 
-  if (loading) return <div className="flex items-center justify-center h-64"><div className="animate-spin w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full" /></div>;
+  if (loading) return <div className="flex items-center justify-center h-64"><div className="animate-spin w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full" /></div>;
 
   return (
     <div className="space-y-6">
@@ -30,7 +30,7 @@ export default function Statement() {
 
       {/* Balance summary */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-emerald-600 text-white rounded-xl p-6">
+        <div className="bg-indigo-500 text-white rounded-xl p-6">
           <p className="text-emerald-100 text-sm">Disponível</p>
           <p className="text-2xl font-bold mt-1">{formatBRL(balance.available)}</p>
         </div>
@@ -57,10 +57,10 @@ export default function Statement() {
               <div key={i} className="px-6 py-4 flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <div className={`w-8 h-8 rounded-full flex items-center justify-center ${
-                    e.type === 'CREDIT' ? 'bg-emerald-100' : 'bg-red-100'
+                    e.type === 'CREDIT' ? 'bg-indigo-100' : 'bg-red-100'
                   }`}>
                     {e.type === 'CREDIT'
-                      ? <ArrowDownLeft className="w-4 h-4 text-emerald-600" />
+                      ? <ArrowDownLeft className="w-4 h-4 text-indigo-500" />
                       : <ArrowUpRight className="w-4 h-4 text-red-600" />
                     }
                   </div>
@@ -70,7 +70,7 @@ export default function Statement() {
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className={`text-sm font-bold ${e.type === 'CREDIT' ? 'text-emerald-600' : 'text-red-600'}`}>
+                  <p className={`text-sm font-bold ${e.type === 'CREDIT' ? 'text-indigo-500' : 'text-red-600'}`}>
                     {e.type === 'CREDIT' ? '+' : '-'}{formatBRL(e.amount)}
                   </p>
                   <p className="text-xs text-gray-400">{e.status}</p>

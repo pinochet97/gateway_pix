@@ -45,7 +45,7 @@ export default function Payouts() {
   const statusColor: Record<string, string> = {
     PENDING: 'bg-yellow-100 text-yellow-700',
     PROCESSING: 'bg-blue-100 text-blue-700',
-    COMPLETED: 'bg-emerald-100 text-emerald-700',
+    COMPLETED: 'bg-indigo-100 text-emerald-700',
     FAILED: 'bg-red-100 text-red-700',
   };
 
@@ -55,7 +55,7 @@ export default function Payouts() {
         <h2 className="text-2xl font-bold text-gray-900">Payouts</h2>
         <button
           onClick={() => setShowModal(true)}
-          className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 text-white rounded-lg hover:bg-emerald-700 transition-colors text-sm font-medium"
+          className="flex items-center gap-2 px-4 py-2.5 bg-indigo-500 text-white rounded-lg hover:bg-indigo-600 transition-colors text-sm font-medium"
         >
           <Plus className="w-4 h-4" /> Novo Payout
         </button>
@@ -63,7 +63,7 @@ export default function Payouts() {
 
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
         {loading ? (
-          <div className="flex items-center justify-center h-40"><div className="animate-spin w-8 h-8 border-4 border-emerald-500 border-t-transparent rounded-full" /></div>
+          <div className="flex items-center justify-center h-40"><div className="animate-spin w-8 h-8 border-4 border-indigo-500 border-t-transparent rounded-full" /></div>
         ) : payouts.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-40 text-gray-400">
             <ArrowUpRight className="w-10 h-10 mb-2" />
@@ -112,11 +112,11 @@ export default function Payouts() {
             <div className="space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Valor (R$)</label>
-                <input type="number" step="0.01" min="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="50.00" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+                <input type="number" step="0.01" min="0.01" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} placeholder="50.00" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Tipo de Chave</label>
-                <select value={form.pix_key_type} onChange={(e) => setForm({ ...form, pix_key_type: e.target.value })} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none">
+                <select value={form.pix_key_type} onChange={(e) => setForm({ ...form, pix_key_type: e.target.value })} className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none">
                   <option value="CPF">CPF</option>
                   <option value="CNPJ">CNPJ</option>
                   <option value="EMAIL">E-mail</option>
@@ -126,13 +126,13 @@ export default function Payouts() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Chave Pix</label>
-                <input type="text" value={form.pix_key} onChange={(e) => setForm({ ...form, pix_key: e.target.value })} placeholder="123.456.789-00" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+                <input type="text" value={form.pix_key} onChange={(e) => setForm({ ...form, pix_key: e.target.value })} placeholder="123.456.789-00" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
               </div>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">Descrição (opcional)</label>
-                <input type="text" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Pagamento fornecedor" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500 outline-none" />
+                <input type="text" value={form.description} onChange={(e) => setForm({ ...form, description: e.target.value })} placeholder="Pagamento fornecedor" className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-none" />
               </div>
-              <button onClick={handleCreate} disabled={creating || !form.amount || !form.pix_key} className="w-full py-3 bg-emerald-600 text-white font-medium rounded-lg hover:bg-emerald-700 disabled:opacity-50 transition-colors">
+              <button onClick={handleCreate} disabled={creating || !form.amount || !form.pix_key} className="w-full py-3 bg-indigo-500 text-white font-medium rounded-lg hover:bg-indigo-600 disabled:opacity-50 transition-colors">
                 {creating ? 'Criando...' : 'Criar Payout'}
               </button>
             </div>

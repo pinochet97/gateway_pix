@@ -1,4 +1,5 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
+import api, { clientLogin as apiClientLogin } from '../services/api';
 
 interface ClientUser {
   id: string;
@@ -24,12 +25,11 @@ export function ClientAuthProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     if (token) {
-      fetch('/api/v1/client-auth/me', {
+      api.get('/client-auth/me', {
         headers: { Authorization: `Bearer ${token}` },
       })
-        .then((r) => r.json())
-        .then((d) => {
-          if (d.success) setUser(d.data);
+        .then((res) => {
+          if (res.data.success) setUser(res.data.data);
           else { setToken(null); localStorage.removeItem('client_token'); }
         })
         .catch(() => { setToken(null); localStorage.removeItem('client_token'); });
@@ -37,12 +37,8 @@ export function ClientAuthProvider({ children }: { children: ReactNode }) {
   }, [token]);
 
   const login = async (email: string, apiKey: string) => {
-    const res = await fetch('/api/v1/client-auth/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, api_key: apiKey }),
-    });
-    const data = await res.json();
+    const res = await apiClientLogin(email, apiKey);
+    const data = res.data;
     if (!data.success) throw new Error(data.error?.message || 'Login falhou');
     setToken(data.data.token);
     setUser(data.data.client);
