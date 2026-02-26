@@ -41,6 +41,10 @@ A plataforma completa está 100% funcional e online, com deploy automático via 
 - **Email:** `admin@vortexpay.com`
 - **Senha:** `VortexPay@2026!`
 
+**Credenciais do Portal do Cliente (Demo):**
+- **Email:** `demo@vortexpay.com`
+- **API Key:** `demo-key`
+
 > **Nota:** O backend no plano gratuito do Render "hiberna" após 15 minutos de inatividade. O primeiro login pode levar ~50 segundos para reativar a instância.
 
 ---

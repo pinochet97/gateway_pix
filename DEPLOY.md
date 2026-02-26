@@ -79,3 +79,20 @@ Após seguir esses passos, sua plataforma Vortex Pay estará totalmente funciona
 - **Site:** `https://vortexpay-site.vercel.app`
 
 Lembre-se de guardar a senha do administrador em um local seguro.
+
+
+---
+
+## Credenciais de Demonstração
+
+Após o deploy, você pode usar as seguintes credenciais para testar a plataforma:
+
+- **Painel do Administrador:**
+  - **URL:** `https://vortexpay-admin.vercel.app`
+  - **Email:** `admin@vortexpay.com`
+  - **Senha:** A que você definiu na variável `ADMIN_PASSWORD` no Render.
+
+- **Portal do Cliente (Demo):**
+  - **URL:** `https://vortexpay-portal.vercel.app`
+  - **Email:** `demo@vortexpay.com`
+  - **API Key:** `demo-key`
